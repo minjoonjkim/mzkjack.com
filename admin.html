@@ -12,14 +12,12 @@
     --white: #FFFFFF; --black: #0B0C0E;
     --primary: #57EBDE; --primary-2: #AEFB2A; --grad: linear-gradient(90deg, #57EBDE, #AEFB2A);
     --primary-text: #0B7F69; --primary-tint: #EAFDF3;
-    --bg: #F1F2F4; --bolder: #CFD3D8; --line-soft: #E1E4E8;
+    --bg: #F2F2F7; --bolder: #E1E1E6; --line-soft: #EAEAEE;
     --slate: #2F333A; --dim: #5E6570; --gray: #8A919B;
     --danger: #C0392B;
-    --radius: 0;
+    --radius: 14px; --radius-sm: 10px; --radius-lg: 20px; --radius-pill: 999px;
             --ease: cubic-bezier(0.2, 0.8, 0.25, 1);
   }
-  /* Corners are set here and nowhere else. */
-  *, *::before, *::after { border-radius: var(--radius); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
@@ -365,6 +363,21 @@
     .topbar { flex-wrap: wrap; padding: 8px 12px; }
     .compose-pane { padding: 14px 10px 48px; }
   }
+
+  /* ---- corners ---- */
+  .btn, .mode, .modeswitch, .kind, .kindswitch, .pill, .status, .composer-badge, .theme-presets button, .arace-badge, .arace-figs span { border-radius: var(--radius-pill); }
+  .btn { padding-left: 16px; padding-right: 16px; }
+  .btn.primary { border-color: transparent; background: var(--black); color: var(--white); }
+  .btn.primary:hover { background: #33363C; }
+  .btn.secondary { border-color: transparent; background: rgba(118, 118, 128, 0.12); }
+  .card, .gate-card, .crop-dialog, .theme-pop { border-radius: var(--radius-lg); border-color: transparent; }
+  .theme-pop { border-color: var(--bolder); }
+  details.group, .empty-note, .dropnote, .md-bar, .media-tile { border-radius: var(--radius); }
+  input:not([type=checkbox]):not([type=range]), textarea, select, .photo-thumb, .upload-thumb, .map-preview, .thumb, .theme-swatch, .crop-stage, .md-btn { border-radius: var(--radius-sm); }
+  .avatar, .theme-presets i { border-radius: 50%; }
+  #post-title, #blog-title, .title-edit { border-radius: 0 !important; }
+  .brand::before { border-radius: 4px; }
+  .mode[aria-pressed="true"], .kind[aria-pressed="true"] { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 </style>
 </head>
 <body>
