@@ -65,6 +65,7 @@
     $('btn-settings').replaceChildren(ic('gear'), h('span', { class: 'opt' }, t('settings')));
     $('btn-undo').replaceChildren(ic('undo'));
     $('btn-redo').replaceChildren(ic('redo'));
+    $('btn-close').replaceChildren(ic('close'));
     setGateMode(setupMode);
   }
   function setUiLang(l) {
@@ -72,7 +73,7 @@
     store('localStorage', 'admin-lang', l);
     closeMenus();
     applyWords();
-    if (token) { renderPanel(); paintState(); }
+    if (token) { renderPanel(); paintState(); pushPreview(); }
   }
 
   /* ================= content =================
@@ -138,6 +139,7 @@
     Core.syncNode(model(), models[other()]);
     record(key);
     hideToast();
+    $('panel-title').textContent = crumbName(path);
     afterChange();
   }
   function afterChange() { saveSoon(); pushPreview(); paintState(); }
@@ -393,8 +395,11 @@
       resetHistory();
       $('gate').hidden = true;
       $('app').hidden = false;
+      // Edit on the site leads to the same tab here.
+      var tab = location.hash.slice(1).split('/')[0], at = model().tabs.map(function (x) { return x.id; }).indexOf(tab);
+      path = ['tabs', Math.max(0, at)];
       renderPanel(); paintState(); pushPreview();
-      if (changes().length) setStatus(t('draftBack'));
+      setStatus(t(changes().length ? 'draftBack' : 'hint'));
       if (window.matchMedia('(max-width: 560px)').matches) showQuick();
     });
   }
@@ -426,7 +431,7 @@
       if (!token || !frameReady || !frame.contentWindow) return;
       frame.contentWindow.postMessage({
         type: 'site-content', content: model(), lang: lang, assets: assets, route: routeFor(path),
-        select: path.length ? path : null, reveal: reveal, otherResume: models[other()].profile.resumeUrl
+        words: { edit: t('tabEdit'), del: t('del'), tabs: t('editTabs') }, select: isOpen && path.length ? path : null, reveal: reveal ? path : null, otherResume: models[other()].profile.resumeUrl
       }, location.origin);
       reveal = false;
     }, 120);
@@ -434,21 +439,34 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data || !token || busy) return;
     var d = e.data;
-    if (d.type === 'preview-edit') { go(d.path); setView('edit'); }
-    else if (d.type === 'preview-add') {
-      setView('edit');
+    if (d.type === 'preview-edit') go(d.path);
+    else if (d.type === 'preview-close') closePanel();
+    else if (d.type === 'preview-del') {
+      removeRow(d.path.slice(0, -1), d.path[d.path.length - 1]);
+      closePanel();
+    } else if (d.type === 'preview-add') {
       if (d.path[d.path.length - 1] === 'blocks') sectionDialog(d.path[1]); else addRow(d.path);
     } else if (d.type === 'preview-undo') { if (d.redo) redo(); else undo(); }
     else if (d.type === 'preview-tab') {
       var i = model().tabs.map(function (x) { return x.id; }).indexOf(d.tab);
-      if (i >= 0) go(['tabs', i]);
+      closePanel();
+      if (i >= 0) { path = ['tabs', i]; pushPreview(); }
     }
   });
-  function setView(v) {
-    $('app').dataset.view = v;
-    document.querySelectorAll('.viewtabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
+  // The page fills the window; the panel is only there while something is being edited.
+  var isOpen = false;
+  function showPanel(on) { isOpen = on; $('app').dataset.view = on ? 'edit' : 'preview'; }
+  function closePanel() {
+    if (!isOpen) return;
+    var f = fresh, untouched = f && JSON.stringify(getAt(f.path)) === f.json;
+    if (untouched) path = validPath(dropFresh(f.path.slice(0, -1)));
+    fresh = null;
+    showPanel(false);
+    // On a phone the panel covered the page: come back to what was edited.
+    reveal = window.matchMedia('(max-width: 820px)').matches;
+    pushPreview();
   }
-  document.querySelectorAll('.viewtabs button').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+  $('btn-close').addEventListener('click', closePanel);
   function setLang(l) {
     if (l === lang) return;
     path = Core.mapPath(path, models[lang], models[l]);
@@ -493,8 +511,10 @@
     path = validPath(dropFresh(p));
     lastKey = ''; reveal = true;
     setStatus('');
+    showPanel(true);
     renderPanel();
     $('panel-body').scrollTop = 0;
+    $('panel-title').focus({ preventScroll: true });
     pushPreview();
   }
 
@@ -557,21 +577,19 @@
     for (var n = 0; n <= path.length; n++) {
       var p = path.slice(0, n), node = getAt(p);
       if (n && (Array.isArray(node) || typeof node !== 'object')) continue;
-      if (kids.length) kids.push(ic('right'));
-      if (n === path.length) kids.push(h('b', { 'aria-current': 'page' }, crumbName(p)));
-      else (function (to) { kids.push(h('button', { type: 'button', onclick: function () { go(to); } }, crumbName(to))); })(p);
+      if (kids.length && n < path.length) kids.push(ic('right'));
+      if (n < path.length) (function (to) { kids.push(h('button', { type: 'button', onclick: function () { go(to); } }, crumbName(to))); })(p);
     }
     $('crumbs').replaceChildren.apply($('crumbs'), kids);
+    $('panel-title').textContent = crumbName(path);
     $('form').replaceChildren.apply($('form'), path.length ? formFor(path) : overview());
   }
   function overview() {
-    var small = window.matchMedia('(max-width: 820px)').matches;
     function fixed(p, name, note) {
       return h('div', { class: 'item fixed' }, h('button', { type: 'button', class: 'item-open', onclick: function () { go(p); } },
         h('span', { class: 'n' }, name), h('span', { class: 's' }, note)));
     }
-    return [h('p', { class: 'note' }, t(small ? 'hintMobile' : 'hint')),
-      h('div', { class: 'list' }, fixed(['profile'], pick(['Profile', '프로필']), t('profileNote')), fixed(['site'], t('siteInfo'), t('siteInfoNote'))),
+    return [h('div', { class: 'list' }, fixed(['profile'], pick(['Profile', '프로필']), t('profileNote')), fixed(['site'], t('siteInfo'), t('siteInfoNote'))),
       h('div', { class: 'field' }, h('span', { class: 'label' }, t('tabs')), listEditor(['tabs']))];
   }
   function allBlank(o) {
@@ -595,8 +613,8 @@
     });
     var removable = p.length > 1 && !(p.length === 2 && p[0] === 'tabs' && model().tabs.length < 2);
     out.push(h('div', { class: 'form-foot' },
-      removable ? button(t('deleteThis'), function () { removeRow(p.slice(0, -1), p[p.length - 1]); }, 'danger', 'trash') : h('span'),
-      button(t('done'), function () { go(p.slice(0, -1)); })));
+      removable ? button(t('deleteThis'), function () { removeRow(p.slice(0, -1), p[p.length - 1]); closePanel(); }, 'danger', 'trash') : h('span'),
+      button(t('done'), closePanel, 'main')));
     return out;
   }
 
@@ -843,7 +861,7 @@
   function open(p) {
     path = p; reveal = true; lastKey = '';
     setStatus('');
-    setView('edit');
+    showPanel(true);
     renderPanel(); pushPreview();
     $('panel-body').scrollTop = 0;
     var f = $('form').querySelector('input[type=text], textarea');
@@ -1315,7 +1333,9 @@
   $('btn-redo').addEventListener('click', redo);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      Object.keys(MENUS).forEach(function (b) { if (!$(MENUS[b]).hidden) { closeMenus(); $(b).focus(); } });
+      var menu = Object.keys(MENUS).filter(function (b) { return !$(MENUS[b]).hidden; })[0];
+      if (menu) { closeMenus(); $(menu).focus(); }
+      else if (token && !dlg.open && $('crop-overlay').hidden) closePanel();
       return;
     }
     if (!token || dlg.open || !(e.ctrlKey || e.metaKey) || e.altKey || !/^[zy]$/i.test(e.key)) return;

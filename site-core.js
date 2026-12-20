@@ -14,6 +14,7 @@
     play:   '<path d="M5 3v10l8-5z" fill="currentColor"/>',
     link:   '<path d="M7 3H3v10h10V9M10 2.5h3.5V6M13 3L7.5 8.5"/>',
     plus:   '<path d="M8 3v10M3 8h10"/>',
+    pencil: '<path d="M11 2.5l2.5 2.5L6 12.5l-3.5 1 1-3.5zM9.25 4.25l2.5 2.5"/>',
     trash:  '<path d="M2.5 4.5h11M6 4V2.5h4V4M4 5v8.5h8V5M6.75 7.5v3.5M9.25 7.5v3.5"/>',
     grip:   '<path d="M3 5h10M3 8h10M3 11h10"/>',
     undo:   '<path d="M6 3L3 6l3 3M3.5 6H13v7H6"/>',
