@@ -93,6 +93,16 @@
   .lang-switch button { font-size: 12px; line-height: 20px; padding: 6px 12px; }
   .tab:hover, .lang-switch button:hover, .tab[aria-selected="true"] { color: var(--black); }
   .lang-switch button[aria-pressed="true"] { background: var(--white); color: var(--black); box-shadow: var(--lift); }
+  /* Sections of a long tab, one at a time. Wraps instead of scrolling so every choice is in sight. */
+  .segs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--fill); }
+  .seg {
+    appearance: none; border: 0; background: none; cursor: pointer; flex: 1 1 auto; padding: 8px 10px; white-space: nowrap;
+    border-radius: var(--radius-sm); color: var(--dim); font-size: 13px; line-height: 20px; font-weight: 600; transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .seg:hover { color: var(--black); }
+  .seg[aria-selected="true"] { background: var(--primary-text); color: var(--white); }
+  .segmented > .section { margin-top: 0; }
+  @media print { .segs { display: none; } .segmented > .section[hidden] { display: block !important; } }
   .tab-ink {
     position: absolute; left: 0; top: 2px; bottom: 2px; width: 0; border-radius: var(--radius-sm);
     background: var(--white); box-shadow: var(--lift); pointer-events: none;
@@ -1451,6 +1461,50 @@
   }
 
   var LIST_OF = { entries: 'entries', table: 'rows', courses: 'courses', skills: 'rows', stats: 'stats', cards: 'cards', races: 'races', posts: 'posts', blog: 'posts' };
+  // A tab with several sections shows them one at a time, behind a row of buttons made
+  // from their titles. Remembered by section id, so it survives a change of language.
+  var chosen = {};
+  function segKey(b, i) { return b._id || 'n' + i; }
+  function segmented(tab) { return tab.blocks.length > 2; }
+  function chosenIndex(tab) {
+    var at = tab.blocks.map(segKey).indexOf(chosen[tab.id]);
+    return at < 0 ? 0 : at;
+  }
+  function segmentBar(tab) {
+    return '<div class="segs" role="tablist" aria-label="' + esc(tab.label) + '">' + tab.blocks.map(function (b, i) {
+      return '<button type="button" class="seg" role="tab" id="seg-' + i + '" data-seg="' + i + '" aria-controls="sec-' + i + '">' + esc(b.title || T.untitled) + '</button>';
+    }).join('') + '</div>';
+  }
+  function showSegment(tab, i) {
+    chosen[tab.id] = segKey(tab.blocks[i], i);
+    Array.prototype.forEach.call(el('main').querySelectorAll('.seg'), function (s, n) {
+      s.setAttribute('aria-selected', n === i);
+      s.tabIndex = n === i ? 0 : -1;
+    });
+    Array.prototype.forEach.call(el('main').querySelectorAll('.section[data-block]'), function (s) {
+      var n = +s.dataset.block;
+      s.id = 'sec-' + n;
+      s.setAttribute('role', 'tabpanel');
+      s.setAttribute('aria-labelledby', 'seg-' + n);
+      s.hidden = n !== i;
+    });
+    initClamps();
+    initCarousels();
+  }
+  function currentTab() { return content.tabs.filter(function (t) { return t.id === activeTab; })[0]; }
+  el('main').addEventListener('click', function (e) {
+    var s = e.target.closest('.seg');
+    if (s) showSegment(currentTab(), +s.dataset.seg);
+  });
+  el('main').addEventListener('keydown', function (e) {
+    var s = e.target.closest('.seg'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!s || !step) return;
+    var all = el('main').querySelectorAll('.seg'), i = (+s.dataset.seg + step + all.length) % all.length;
+    e.preventDefault();
+    showSegment(currentTab(), i);
+    all[i].focus();
+  });
+
   function renderBlock(b, tabIndex, i) {
     var fn = BLOCKS[b.type];
     if (!fn) return '';
@@ -1525,7 +1579,10 @@
       });
     }
     var openKeys = isPreview ? openState() : null;
-    el('main').innerHTML = opened || tab.blocks.map(function (b, i) { return renderBlock(b, tabIndex, i); }).join('') +
+    var split = !opened && segmented(tab);
+    if (alias) chosen[tab.id] = segKey(tab.blocks[alias.block], alias.block);
+    el('main').classList.toggle('segmented', split);
+    el('main').innerHTML = opened || (split ? segmentBar(tab) : '') + tab.blocks.map(function (b, i) { return renderBlock(b, tabIndex, i); }).join('') +
       edAdd(['tabs', tabIndex, 'blocks'], T.addSection);
     if (openKeys) restoreState(openKeys);
     applyRaceFilter();
@@ -1533,6 +1590,7 @@
     document.body.classList.toggle('reading', !!opened);
     // On narrow screens the profile card shows on the first tab only.
     document.body.classList.toggle('off-home', tab !== content.tabs[0]);
+    if (split) showSegment(tab, chosenIndex(tab));
     initCarousels();
     initClamps();
 
@@ -1668,6 +1726,9 @@
       if (e.data.words) words = e.data.words;
       showBar(null);
       var y = window.scrollY, before = route;
+      // The section being edited is the one on show.
+      var spot = e.data.select || e.data.reveal, home = spot && spot[2] === 'blocks' && e.data.content.tabs[spot[1]];
+      if (home && home.blocks[spot[3]]) chosen[home.id] = segKey(home.blocks[spot[3]], spot[3]);
       renderAll(e.data.content, e.data.lang || lang, e.data.route || route);
       decorate();
       if (route === before) window.scrollTo({ top: y, behavior: 'auto' });
@@ -1682,7 +1743,7 @@
     // These keep working as on the site; everything else is for editing.
     var LIVE = '.text-btn, .race-filter, .race-toggle-all, .c-nav, .course-sum, .profile-toggle';
     document.addEventListener('click', function (e) {
-      if (e.target.closest('.tab, .doc-back')) { setTimeout(function () { decorate(); showBar(null); send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
+      if (e.target.closest('.tab, .seg, .doc-back')) { setTimeout(function () { decorate(); showBar(null); send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
       var act = e.target.closest('[data-act]');
       if (act) {
         e.preventDefault(); e.stopPropagation(); showBar(null);
