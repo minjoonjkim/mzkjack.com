@@ -302,7 +302,7 @@ window.SITE_CONTENT_KO = {
               "pace": "",
               "location": "프랑스 생제르맹앙레",
               "note": "",
-              "map": "media/2026-09/-975e7ed2-32f6-4c7e-84fa-74cc5eb9962a-4-5.jpeg",
+              "map": "media/2026-09/1788673536449-975e7ed2-32f6-4c7e-84fa-74cc5eb9962a-4-5.jpeg",
               "media": [
                 {
                   "type": "image",
