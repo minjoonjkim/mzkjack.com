@@ -94,13 +94,19 @@
   }
   // Both files in the same shape, rows paired by id.
   function adopt(en, ko) {
-    models = { en: normalize(clone(en)), ko: normalize(clone(ko || en)) };
+    models = { en: clone(en), ko: clone(ko || en) };
+    // Ids first: bringing a file up to date moves sections by id, and rows without one
+    // can only be paired while both files still have the same order.
+    var raw = JSON.stringify(models);
+    Core.borrowIds(models.en, models.ko);
+    var lent = JSON.stringify(models) !== raw;
+    LANGS.forEach(function (l) { normalize(models[l]); });
     origin = { en: fingerprint(models.en), ko: fingerprint(models.ko) };
     var before = JSON.stringify(models);
     Core.borrowIds(models.en, models.ko);
     Core.ensureRowIds(models.en);
     Core.syncNode(models.en, models.ko);
-    repaired = JSON.stringify(models) !== before;
+    repaired = lent || JSON.stringify(models) !== before;
     base = clone(models);
   }
   function getAt(path, l) { return path.reduce(function (o, k) { return o == null ? o : o[k]; }, models[l || lang]); }
@@ -184,6 +190,12 @@
         var live = models, liveBase = base, liveOrigin = origin, liveRepaired = repaired;
         models = rec.models; base = rec.base; origin = rec.origin; repaired = !!rec.repaired;
         publishedAt = rec.publishedAt || 0; savedAt = rec.savedAt;
+        // A draft kept since before a change of format takes the same steps as the files.
+        // Its fingerprint is in the old format too: renewed only if the live files are the same.
+        if (!(base.en.site.schema >= Site.SCHEMA)) {
+          LANGS.forEach(function (l) { normalize(models[l]); normalize(base[l]); });
+          if (fingerprint(base) === fingerprint(liveBase)) origin = liveOrigin;
+        }
         if (!changes().length && Date.now() - publishedAt > 600000) { models = live; base = liveBase; origin = liveOrigin; repaired = liveRepaired; savedAt = 0; }
         else saveState = 'saved';
       }
@@ -238,7 +250,7 @@
   function changePath(c) {
     return c.path.map(function (p, i) {
       if (i === 0 && c.key.indexOf('site') === 0) return t('siteInfo');
-      if (i === 0 && /^(profile|contact)/.test(c.key)) return fieldWords('profile', 'photo') && pick(['Profile', '프로필']);
+      if (i === 0 && /^(profile|contact)/.test(c.key)) return t('basics');
       if (c.key === 'tabs:move') return t('tabs');
       return p || t('untitled');
     }).join(' > ');
@@ -548,6 +560,8 @@
     blog: [['title', 'text'], ['date', 'date'], ['tags', 'tags'], ['cover', 'image'], ['body', 'markdown'], ['excerpt', 'area'], ['slug', 'text']],
     posts: [['title', 'text'], ['body', 'area'], ['date', 'date'], ['media', 'media']]
   };
+  // With three or more sections on a tab, each one says which button shows it.
+  Object.keys(FORMS).forEach(function (k) { if (k.indexOf('block.') === 0) FORMS[k].splice(1, 0, ['under', 'joins']); });
   // The prefix of each row form in the field dictionary.
   var WORDS_OF = { entries: 'entry', table: 'row', skills: 'skill', courses: 'course', stats: 'stat', cards: 'card', races: 'race', posts: 'post' };
   var BLANK = {
@@ -569,7 +583,7 @@
   function crumbName(p) {
     if (!p.length) return t('page');
     if (p[0] === 'site') return t('siteInfo');
-    if (p.length === 1) return pick(['Profile', '프로필']);
+    if (p.length === 1) return t('basics');
     return title(getAt(p));
   }
   function renderPanel() {
@@ -589,7 +603,7 @@
       return h('div', { class: 'item fixed' }, h('button', { type: 'button', class: 'item-open', onclick: function () { go(p); } },
         h('span', { class: 'n' }, name), h('span', { class: 's' }, note)));
     }
-    return [h('div', { class: 'list' }, fixed(['profile'], pick(['Profile', '프로필']), t('profileNote')), fixed(['site'], t('siteInfo'), t('siteInfoNote'))),
+    return [h('div', { class: 'list' }, fixed(['profile'], t('basics'), t('profileNote')), fixed(['site'], t('siteInfo'), t('siteInfoNote'))),
       h('div', { class: 'field' }, h('span', { class: 'label' }, t('tabs')), listEditor(['tabs']))];
   }
   function allBlank(o) {
@@ -604,6 +618,7 @@
     if (p.length >= 4 && twin.length === p.length && allBlank(item) && !allBlank(getAt(twin, other()))) out.push(h('p', { class: 'note' }, t('untranslatedNote')));
     var grid = null;
     (FORMS[form] || []).forEach(function (f) {
+      if (f[1] === 'joins' && getAt(p.slice(0, 3)).length < 3) return;
       var node = field(p, form, f[0], f[1]);
       // The numbers of a race sit two to a row.
       if (form === 'races' && /^(date|location|distance|km|time|pace)$/.test(f[0])) {
@@ -663,6 +678,12 @@
           put(this.value);
           if (name === 'distance') { $('f-km').value = owner().km; $('f-pace').value = owner().pace; $('f-km').placeholder = Site.raceKm(owner()) || ''; $('f-pace').placeholder = Site.paceFor(owner().time, Site.raceKm(owner())); }
         } }, Object.keys(opts).map(function (o) { return h('option', { value: o, selected: o === cur }, pick(opts[o])); })));
+      case 'joins':
+        var all = getAt(p.slice(0, 3)), me = p[3], lead = Site.leadOf(all, me);
+        return wrap(h('select', { id: id, 'aria-describedby': described, onchange: function () { put(this.value); } },
+          [h('option', { value: '', selected: lead === me }, t('ownButton'))].concat(Site.leads(all).filter(function (j) { return j !== me; }).map(function (j) {
+            return h('option', { value: all[j]._id, selected: j === lead }, t('withButton', title(all[j])));
+          }))));
       case 'tabid': return wrap(tabIdInput(p, id, described));
       case 'list': return wrap(listEditor(ownerPath.concat(name)), false);
       case 'image': case 'pdf': case 'photo': return wrap(assetEditor(kind, name, value, redraw, id), false);
@@ -751,7 +772,10 @@
   function dateText(v) { var iso = Site.isoDate(v); return iso || v || ''; }
   function subtitle(listPath, o) {
     if (listPath.length === 1) return t('sections', (o.blocks || []).length);
-    if (o.blocks === undefined && o.type) return pick(Words.KINDS[o.type]);
+    if (o.blocks === undefined && o.type) {
+      var all = getAt(listPath), at = all.indexOf(o), lead = Site.leadOf(all, at);
+      return pick(Words.KINDS[o.type]) + (lead === at ? '' : ' · ' + t('withButton', title(all[lead])));
+    }
     if (o.distance) return [dateText(o.date), o.km && o.km + ' km', o.time].filter(Boolean).join(' · ');
     return dateText(o.date) || o.when || o.tag || o.code || (o.value && o.label ? o.value : '') || '';
   }

@@ -177,7 +177,7 @@
   // Scalars that carry no language: dates, numbers, flags, links, ids, colours.
   var SHARED_KEYS = {
     date: 1, time: 1, pace: 1, km: 1, distance: 1, current: 1, lead: 1,
-    href: 1, url: 1, id: 1, _id: 1, slug: 1, type: 1, theme: 1, accent: 1, accent2: 1, layout: 1
+    href: 1, url: 1, id: 1, _id: 1, slug: 1, type: 1, theme: 1, accent: 1, accent2: 1, layout: 1, under: 1
   };
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 

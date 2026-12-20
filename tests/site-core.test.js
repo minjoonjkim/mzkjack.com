@@ -29,7 +29,7 @@ test('four tabs merge into three, ids and blocks intact', () => {
   for (const ko of [false, true]) {
     const c = S.migrate(old(ko));
     assert.deepEqual(c.tabs.map((t) => t.id), ['about', 'blogs', 'hobbies']);
-    assert.deepEqual(c.tabs.map((t) => t.label), ko ? ['소개', '글', '러닝'] : ['About', 'Writing', 'Running']);
+    assert.deepEqual(c.tabs.map((t) => t.label), ko ? ['프로필', '글', '러닝'] : ['Profile', 'Writing', 'Running']);
     assert.deepEqual(c.tabs[0].blocks.map((b) => b._id), ['b1', 'b2', 'b3', 'b6']);
     assert.equal(c.tabs[0].blocks[3].courses[0].code, ko ? '한' : 'C');
   }
@@ -66,8 +66,27 @@ for (const f of ['content.js', 'content.ko.js']) test('real ' + f + ' migrates w
   const strings = (o, out = []) => { if (typeof o === 'string') { if (o) out.push(o); } else if (o && typeof o === 'object') Object.values(o).forEach((v) => strings(v, out)); return out; };
   const kept = new Set(strings(after));
   const lost = strings(before).filter((s) => !kept.has(s));
-  const renamed = ['About me', 'Hobbies', 'Blogs', 'Academics', 'study', '취미', '블로그', '학업'];
+  const renamed = ['소개', 'About me', 'Hobbies', 'Blogs', 'Academics', 'study', '취미', '블로그', '학업'];
   assert.deepEqual(lost.filter((s) => !renamed.includes(s)), []);
+});
+
+test('sections share four buttons, the same in both languages', () => {
+  const [en, ko] = ['content.js', 'content.ko.js'].map((f) => S.migrate(live(f)).tabs[0].blocks);
+  const groups = (bs) => S.leads(bs).map((i) => bs.filter((b, n) => S.leadOf(bs, n) === i).map((b) => b.title));
+  assert.deepEqual(groups(en), [['About'], ['Experience', 'Extracurricular'], ['Projects', 'Skills'], ['Education', 'Certifications', 'Coursework']]);
+  assert.deepEqual(ko.map((b) => [b._id, b.under]), en.map((b) => [b._id, b.under]));
+});
+
+test('grouping runs once, and bad references leave a section on its own', () => {
+  const c = S.migrate(live('content.js')), bs = c.tabs[0].blocks;
+  bs.forEach((b) => { b.under = ''; }); c.tabs[0].label = 'About';
+  S.migrate(c);
+  assert.equal(S.leads(bs).length, 8); assert.equal(c.tabs[0].label, 'About');
+  const at = (...u) => { const l = u.map((x, i) => ({ _id: 'abc'[i], under: x })); return l.map((b, i) => S.leadOf(l, i)); };
+  assert.deepEqual(at('', 'a', 'b'), [0, 0, 0]);
+  assert.deepEqual(at('gone', 'a', ''), [0, 0, 2]);
+  assert.deepEqual(at('b', 'a', ''), [0, 1, 2]);
+  assert.deepEqual(at('a', '', ''), [0, 1, 2]);
 });
 
 test('race arithmetic', () => {
@@ -113,12 +132,12 @@ test('syncing the real files changes nothing in either language', () => {
 test('diff names adds, edits, deletes and moves', () => {
   const a = S.migrate(live('content.js')), b = clone(a), ops = () => A.diffContent(a, b).map((x) => x.op + ' ' + x.path.join(' > '));
   assert.deepEqual(ops(), []);
-  b.profile.headline = 'x'; b.tabs[0].blocks[2].entries[0].org = 'y'; b.tabs[2].blocks[0].races.pop();
-  b.tabs[1].blocks[0].posts.unshift({ _id: 'n', title: 'New' }); b.tabs[0].blocks[4].rows.reverse();
+  b.profile.headline = 'x'; b.tabs[0].blocks[1].entries[0].org = 'y'; b.tabs[2].blocks[0].races.pop();
+  b.tabs[1].blocks[0].posts.unshift({ _id: 'n', title: 'New' }); b.tabs[0].blocks[3].rows.reverse();
   const got = ops();
   assert.equal(got.length, 5);
-  assert.ok(got.includes('edit profile')); assert.ok(got.some((x) => /^edit About > Experience > /.test(x)));
-  assert.ok(got.some((x) => /^del Running > Racing > /.test(x))); assert.ok(got.includes('add Writing > Writing > New')); assert.ok(got.includes('move About > Projects'));
+  assert.ok(got.includes('edit profile')); assert.ok(got.some((x) => /^edit Profile > Experience > /.test(x)));
+  assert.ok(got.some((x) => /^del Running > Racing > /.test(x))); assert.ok(got.includes('add Writing > Writing > New')); assert.ok(got.includes('move Profile > Projects'));
 });
 
 test('paths map between languages by id; versions group by time', () => {

@@ -30,7 +30,7 @@ The page layout is shared. When you move, add or remove a tab or a section in ei
 
 **Option A: the editor.** Click **Edit** in the site footer (or open `https://mzkjack.com/admin.html`) and enter your password. You see the site itself, with an **Edit** button on every section. The editing panel opens on the right only while you edit, and **Done** closes it.
 
-- **Edit** a section with its button, or an item by pointing at it: Edit and Delete appear in its corner. Clicking the item works too. The path at the top of the panel (About > Experience) leads back up. **Edit tabs** holds the tabs, the profile and the site title.
+- **Edit** a section with its button, or an item by pointing at it: Edit and Delete appear in its corner. Clicking the item works too. The path at the top of the panel (Profile > Experience) leads back up. **Edit tabs** holds the tabs, the basic info (photo, name, contact) and the site title.
 - **Add** with the button under each section, or with **New** in the top bar: blog post, race result, short update, section.
 - **Reorder** in the section's panel by dragging the handle, or with Alt and the up or down arrow. **Delete** with the bin; the message that appears can undo it.
 - **Undo / redo** with Ctrl+Z and Ctrl+Shift+Z, up to 100 steps, across both languages.
@@ -48,7 +48,7 @@ Section types available in `content.js` (and under **Add section** in the editor
 - `text` — a title and paragraphs
 - `entries` — jobs, degrees, activities (heading, org, location, dates, bullets)
 - `table` — name / description / tags / link rows. `layout: "cards"` draws them as a two-column grid (projects), `"table"` as a table (certifications)
-- `courses` — coursework: department, course code, course name and a description per course. The site folds the rows into one group per department, in the order departments first appear. It closes the About tab; the old `#study` and `#academics` addresses lead to it.
+- `courses` — coursework: department, course code, course name and a description per course. The site folds the rows into one group per department, in the order departments first appear. It closes the Profile tab; the old `#study` and `#academics` addresses lead to it.
 - `skills` — label / chips rows
 - `stats` — three big numbers with labels
 - `cards` — a two-column grid of small cards with facts
@@ -60,13 +60,13 @@ Dates are accepted as `2026-10-25`, `2026.10.25` or `2026/10/25` and normalised.
 
 Race counts come from the entries themselves — a race dated in the future is listed as *Upcoming* and left out of the totals until the day passes. Races are ordered by date, newest first, so there is nothing to reorder by hand. Distances: `full`, `half`, `10k`, `5k`, `ultra`, `trail`, `tri`, `hyrox`, `other`; set `km` for anything without a fixed distance.
 
-A tab with three or more sections shows one at a time, behind a row of buttons made from the section titles. Adding, renaming or reordering sections changes the buttons with them.
+A tab with three or more sections shows them behind a row of buttons made from the section titles. A section with `under` set to another section's `_id` shares that section's button, so Profile has four buttons for its eight sections: About, Experience (with Extracurricular), Projects (with Skills) and Education (with Certifications and Coursework). **Button** in a section's panel sets it.
 
 ## Profile and migrations
 
 `profile.headline` is the sentence under your name; blank shows the first role. `profile.resumeUrl` adds a Resume button; blank uses the other language's file, and with neither there is no button.
 
-Content files written before the redesign still work: `site-core.js` brings them up to date in memory (hero fields, four tabs to three, `layout` and `href` on tables), and the editor saves the new shape on the next publish with `site.schema = 2`. Tab ids did not change, so existing links keep working.
+Content files written before the redesign still work: `site-core.js` brings them up to date in memory (hero fields, four tabs to three, `layout` and `href` on tables, sections grouped behind buttons), and the editor saves the new shape on the next publish with `site.schema = 3`. Tab ids did not change, so existing links keep working.
 
 Post bodies accept `**bold**`, a blank line starts a new paragraph, and bare URLs become links. Photos and videos open in a full-screen viewer when clicked.
 
