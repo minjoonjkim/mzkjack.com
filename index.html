@@ -32,11 +32,11 @@
     --small: 12px;
     --max: 1220px;
 
-    --radius-chip: 4px;        /* chips, badges, thumbnails */
-    --radius-sm: 6px;          /* buttons, tabs, inputs, photos */
-    --radius: 8px;             /* tiles inside a card */
-    --radius-lg: 10px;         /* cards */
-    --portrait-radius: 10px;   /* 50% for a round portrait */
+    --radius-chip: 2px;        /* chips, badges, thumbnails */
+    --radius-sm: 3px;          /* buttons, tabs, inputs, photos */
+    --radius: 4px;             /* tiles inside a card */
+    --radius-lg: 4px;         /* cards */
+    --portrait-radius: 4px;    /* 50% for a round portrait */
 
     --lift: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.05);
     --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -79,7 +79,7 @@
     font-weight: 700; color: var(--black); white-space: nowrap;
     display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: 0.01em;
   }
-  .brand::before { content: ""; width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; background: var(--grad); }
+  .brand::before { content: ""; width: 12px; height: 12px; border-radius: var(--radius-chip); flex: 0 0 auto; background: var(--grad); }
 
   /* Tabs and the language switch are the same control: a track with a raised choice. */
   .tabs, .lang-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--fill); }
