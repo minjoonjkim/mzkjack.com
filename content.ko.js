@@ -12,6 +12,7 @@ window.SITE_CONTENT_KO = {
   "profile": {
     "name": "김민준",
     "nameKo": "Minjoon Jack Kim",
+    "quote": "Where there's a will, there's a way",
     "photo": "images/profile.jpg",
     "roles": [
       "Robotics Transformation (RX) 컨설턴트"
