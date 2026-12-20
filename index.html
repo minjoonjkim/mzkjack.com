@@ -124,15 +124,14 @@
   .portrait img[data-missing] { display: none; }
   .portrait .placeholder { display: none; font-size: 28px; color: var(--dim); font-weight: 700; }
   .portrait.is-empty .placeholder { display: block; }
-  /* The name starts level with the top of the photo, the quote ends level with its foot. */
-  .hero-text { padding: 32px; min-width: 0; display: flex; flex-direction: column; }
-  .hero-more { flex: 1; display: flex; flex-direction: column; }
+  /* The name starts level with the top of the photo. */
+  .hero-text { padding: 32px; min-width: 0; }
   .hero h1 { font-size: 36px; line-height: 1.12; margin-top: -0.13em; }
   .hero h1:lang(ko) { margin-top: -0.04em; }        /* Hangul stands taller than capitals */
   .name-alt { color: var(--dim); font-size: 15px; margin-top: 4px; }
   .headline { color: var(--slate); font-size: 18px; line-height: 1.45; margin-top: 12px; text-wrap: pretty; }
   .roles { display: grid; gap: 2px; color: var(--dim); margin-top: 4px; }
-  .quote { margin-top: auto; padding-top: 16px; color: var(--primary-text); font: italic 400 20px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
+  .quote { margin-top: 12px; color: var(--primary-text); font: italic 400 20px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
   .quote::before { content: "\201C"; }
   .quote::after { content: "\201D"; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
