@@ -151,7 +151,7 @@
     blend: ['Blend into a second colour', '두 번째 색으로 그라데이션'],
     presets: ['Presets', '추천 색'],
     themeReset: ['Reset to default', '기본값으로'],
-    badColour: ['“{0}” is not a colour. Try a code like #57EBDE.', '“{0}”은(는) 색상 값이 아닙니다. #57EBDE 같은 코드를 입력하세요.'],
+    badColour: ['“{0}” is not a colour. Try a code like #001E44.', '“{0}”은(는) 색상 값이 아닙니다. #001E44 같은 코드를 입력하세요.'],
 
     /* new section dialog */
     sectionTab: ['Tab', '탭'],
