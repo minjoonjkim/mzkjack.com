@@ -1265,8 +1265,8 @@
   }
 
   /* ---- theme: site.theme = { accent, accent2? }, the same in both languages ---- */
-  var DEFAULT_THEME = { accent: '#57EBDE', accent2: '#AEFB2A' };
-  var PRESETS = [['Mint Lime', '#57EBDE', '#AEFB2A'], ['Mint', '#50EACE'], ['Teal', '#0B7F69'], ['Ink', '#0B0C0E'], ['Coral', '#FF6B57'], ['Sky Violet', '#5AC8FA', '#AF52DE'], ['Amber Rose', '#FFB347', '#FF5E7E'], ['Slate', '#55606F']];
+  var DEFAULT_THEME = { accent: '#001E44' };
+  var PRESETS = [['Navy', '#001E44'], ['Mint Lime', '#57EBDE', '#AEFB2A'], ['Mint', '#50EACE'], ['Teal', '#0B7F69'], ['Ink', '#0B0C0E'], ['Coral', '#FF6B57'], ['Sky Violet', '#5AC8FA', '#AF52DE'], ['Amber Rose', '#FFB347', '#FF5E7E'], ['Slate', '#55606F']];
   var probe = h('span', { hidden: true });
   document.body.appendChild(probe);
   // Any colour the browser understands -> '#RRGGBB'; null when it is not one.
@@ -1286,11 +1286,11 @@
     }
     function row(id, label, value) {
       var text = h('input', { type: 'text', id: id, value: value, spellcheck: 'false', autocomplete: 'off', oninput: apply });
-      var picker = h('input', { type: 'color', value: (toHex(value) || '#57EBDE').toLowerCase(), 'aria-label': label, oninput: function () { text.value = picker.value.toUpperCase(); apply(); } });
+      var picker = h('input', { type: 'color', value: (toHex(value) || '#001E44').toLowerCase(), 'aria-label': label, oninput: function () { text.value = picker.value.toUpperCase(); apply(); } });
       return { text: text, picker: picker, node: h('div', { class: 'theme-row' }, h('label', { for: id }, label), picker, text) };
     }
     var now = models.en.site.theme && models.en.site.theme.accent ? models.en.site.theme : DEFAULT_THEME;
-    var a = row('theme-a', t('accent'), now.accent), b = row('theme-b', t('second'), now.accent2 || '#AEFB2A');
+    var a = row('theme-a', t('accent'), now.accent), b = row('theme-b', t('second'), now.accent2 || '#5AC8FA');
     var blend = h('input', { type: 'checkbox', checked: !!now.accent2, onchange: apply });
     var swatch = h('div', { class: 'theme-swatch', 'aria-hidden': 'true' }), bad = h('p', { class: 'error', role: 'alert', hidden: true });
     function look(x, y) { b.node.hidden = !blend.checked; swatch.style.background = paint(x, y); }

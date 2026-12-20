@@ -81,9 +81,9 @@ On Publish, any language whose file changed only through this mirroring is publi
 
 ## Colour theme
 
-Open **Settings > Colour theme** in the editor. Enter any CSS colour — a hex code like `#57EBDE`, `57EBDE`, or `#5EC`, an `rgb(...)`, or a named colour — pick it from the swatch, or choose a preset. Tick **Blend into a second colour** for a gradient. The preview updates as you type; **Publish** makes it live.
+Open **Settings > Colour theme** in the editor. Enter any CSS colour — a hex code like `#001E44`, `001E44`, or `#5EC`, an `rgb(...)`, or a named colour — pick it from the swatch, or choose a preset. Tick **Blend into a second colour** for a gradient. The preview updates as you type; **Publish** makes it live.
 
-It is stored as `site.theme = { "accent": "#57EBDE", "accent2": "#AEFB2A" }` in `content.js` (and mirrored into `content.ko.js` when you publish Korean). The site derives everything else from it: a darkened text-safe shade for links and small text (always ≥ 4.5:1 on white), a light tint for chips, and black or white for text placed on the accent itself, whichever reads better. **Reset to default** removes `site.theme` and the built-in mint → lime theme returns.
+It is stored as `site.theme = { "accent": "#001E44", "accent2": "#5AC8FA" }` in `content.js` (and mirrored into `content.ko.js` when you publish Korean). The site derives everything else from it: a darkened text-safe shade for links and small text (always ≥ 4.5:1 on white), a light tint for chips, and black or white for text placed on the accent itself, whichever reads better. **Reset to default** removes `site.theme` and the built-in navy (`#001E44`) returns.
 
 ## First-time editor setup
 

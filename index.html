@@ -14,12 +14,12 @@
     color-scheme: light;
     --white: #FFFFFF;
     --black: #0B0C0E;
-    --primary: #57EBDE;        /* mint end of the theme gradient */
-    --primary-2: #AEFB2A;      /* lime end */
-    --grad: linear-gradient(90deg, #57EBDE, #AEFB2A);
-    --primary-text: #0B7F69;   /* teal, text-safe on white (4.9:1) */
-    --primary-tint: #EAFDF3;
-    --on-primary: #06392F;     /* text placed on the accent itself */
+    --primary: #001E44;        /* identity colour; site.theme can replace it */
+    --primary-2: #001E44;      /* second colour, when a theme has a gradient */
+    --grad: linear-gradient(90deg, #001E44, #001E44);
+    --primary-text: #001E44;   /* links, main buttons; always text-safe on white */
+    --primary-tint: rgba(0, 30, 68, 0.08);
+    --on-primary: #FFFFFF;     /* text placed on the accent itself */
     --bg: #F2F2F7;             /* page ground */
     --fill: rgba(118, 118, 128, 0.12);    /* chips, tracks, quiet buttons */
     --fill-2: rgba(118, 118, 128, 0.2);   /* the same, hovered */
@@ -127,11 +127,11 @@
   }
   .cta:hover { background: var(--fill-2); }
   .cta:active { transform: scale(0.97); }
-  .cta.main { background: var(--black); color: var(--white); }
-  .cta.main:hover { background: #33363C; }
+  .cta.main { background: var(--primary-text); color: var(--white); }
+  .cta.main:hover { background: var(--primary-text); opacity: 0.88; }
   body.off-home .hero, body.reading .hero { display: none; }
   .profile-cover { position: relative; min-height: 96px; background-size: cover; background-position: center; background-repeat: no-repeat; }
-  .cover-mint     { background-color: #57EBDE; background-image: var(--grad); }
+  .cover-mint     { background-color: var(--primary); background-image: var(--grad); }
   .cover-midnight { background-color: #1B2A4A; background-image: linear-gradient(115deg, #2E4B7C 0%, #1B2A4A 55%, #0B1220 100%); }
   .cover-sand     { background-color: #E4C79B; background-image: linear-gradient(115deg, #F6E3C3 0%, #E4C79B 50%, #B98A55 100%); }
   .cover-slate    { background-color: #55606F; background-image: linear-gradient(115deg, #8894A6 0%, #55606F 55%, #2C333D 100%); }
@@ -286,7 +286,7 @@
     font-size: 13px; line-height: 20px; font-weight: 500; padding: 6px 12px; white-space: nowrap; transition: background 0.18s var(--ease);
   }
   .race-filter:hover, .race-toggle-all:hover { background: var(--fill-2); }
-  .race-filter[aria-pressed="true"] { background: var(--black); color: var(--white); }
+  .race-filter[aria-pressed="true"] { background: var(--primary-text); color: var(--white); }
   .race-filter .n { opacity: 0.7; margin-left: 6px; }
   .race-toggle-all { background: none; color: var(--primary-text); font-weight: 600; margin-left: auto; }
 
@@ -295,7 +295,7 @@
   .tl-year:last-child { padding-bottom: 0; }
   .tl-year:last-child::before { bottom: 8px; }
   .tl-year > h3 { position: relative; font-size: 17px; line-height: 24px; margin-bottom: 8px; }
-  .tl-year > h3::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--black); border: 2px solid var(--white); }
+  .tl-year > h3::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary-text); border: 2px solid var(--white); }
   .race-list { display: grid; gap: 4px; }
   .race { border-radius: var(--radius); background: var(--bg); overflow: hidden; }
   .race.compact { background: none; }
@@ -543,7 +543,7 @@
     display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; cursor: pointer; white-space: nowrap;
     border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--white); color: var(--black); font-size: 13px; font-weight: 600; line-height: 20px;
   }
-  .ed-btn:hover { background: var(--black); border-color: var(--black); color: var(--white); }
+  .ed-btn:hover { background: var(--primary-text); border-color: var(--primary-text); color: var(--white); }
   .ed-btn.del:hover { background: #B3261E; border-color: #B3261E; }
   .ed-btn.only { padding: 0 8px; }
   .ed-bar { position: absolute; z-index: 15; display: flex; gap: 4px; }
@@ -798,7 +798,7 @@
   // In the editor's preview, a just-uploaded file is read from memory until
   // GitHub Pages rebuilds and can serve it by path.
   /* ---------- theme ----------
-     site.theme = { accent: '#57EBDE', accent2: '#AEFB2A' }; accent2 is optional.
+     site.theme = { accent: '#001E44', accent2: '#5AC8FA' }; accent2 is optional.
      The English content is the master; Korean falls back to it. Everything else
      (text-safe accent, tint, text on the accent) is derived so any colour works. */
   var themeProbe = null;
@@ -851,7 +851,7 @@
     root.setProperty('--primary-2', B);
     root.setProperty('--grad', 'linear-gradient(90deg, ' + A + ', ' + B + ')');
     root.setProperty('--primary-text', rgbStr(textSafe(a)));
-    root.setProperty('--primary-tint', 'rgba(' + a.join(', ') + ', 0.14)');
+    root.setProperty('--primary-tint', 'rgba(' + a.join(', ') + ', 0.1)');
     // Text on the accent: whichever of near-black or white reads better on it.
     var mid = b ? [0, 1, 2].map(function (i) { return Math.round((a[i] + b[i]) / 2); }) : a;
     var L = relLum(mid), onDark = (L + 0.05) / (relLum([11, 12, 14]) + 0.05), onLight = 1.05 / (L + 0.05);
