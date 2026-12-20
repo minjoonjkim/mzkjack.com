@@ -167,7 +167,14 @@
     return out;
   }
 
+  // The last part of a post's address when it has no slug of its own.
+  function slugify(s) {
+    return String(s || '').toLowerCase().trim()
+      .replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'post';
+  }
+
   root.SiteCore = {
+    slugify: slugify,
     icon: icon, ICONS: ICONS,
     SCHEMA: SCHEMA, migrate: migrate, addHeroFields: addHeroFields, mergeTabs: mergeTabs, addTableLayout: addTableLayout,
     resolveAlias: resolveAlias,

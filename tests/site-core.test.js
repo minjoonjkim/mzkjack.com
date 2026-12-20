@@ -81,3 +81,52 @@ test('race arithmetic', () => {
   assert.equal(S.paceFor('3:42:15', '42.195'), '5:16');
   assert.deepEqual(S.raceStats([], 'x'), { km: 0, full: null, half: null });
 });
+
+/* ---------- editor logic ---------- */
+const pair = () => [S.migrate(old(false)), S.migrate(old(true))];
+
+test('a row added in one language reaches the other without its words', () => {
+  const [en, ko] = pair();
+  en.tabs[2].blocks[0].races.unshift({ name: 'Run', date: '2026-01-01', distance: 'half', km: '21.0975', time: '1:30:00', media: [{ type: 'image', src: 'm.jpg', alt: 'Finish' }] });
+  A.ensureRowIds(en); A.syncNode(en, ko);
+  const r = ko.tabs[2].blocks[0].races[0];
+  assert.equal(r.name, ''); assert.equal(r.time, '1:30:00'); assert.equal(r._id, en.tabs[2].blocks[0].races[0]._id);
+  assert.deepEqual(r.media, [{ type: 'image', src: 'm.jpg', alt: '' }]);
+  en.tabs[2].blocks[0].races.shift(); A.syncNode(en, ko);
+  assert.equal(ko.tabs[2].blocks[0].races.length, 0);
+});
+
+test('hero text stays per language, layout is shared', () => {
+  const [en, ko] = pair();
+  en.profile.headline = 'H'; en.profile.resumeUrl = 'a.pdf'; en.tabs[0].blocks[1].layout = 'table';
+  A.syncNode(en, ko);
+  assert.equal(ko.profile.headline, ''); assert.equal(ko.profile.resumeUrl, ''); assert.equal(ko.tabs[0].blocks[1].layout, 'table');
+});
+
+test('syncing the real files changes nothing in either language', () => {
+  const en = S.migrate(live('content.js')), ko = S.migrate(live('content.ko.js'));
+  const was = JSON.stringify(ko);
+  A.syncNode(en, ko);
+  assert.deepEqual(A.diffContent(JSON.parse(was), ko), []);
+});
+
+test('diff names adds, edits, deletes and moves', () => {
+  const a = S.migrate(live('content.js')), b = clone(a), ops = () => A.diffContent(a, b).map((x) => x.op + ' ' + x.path.join(' > '));
+  assert.deepEqual(ops(), []);
+  b.profile.headline = 'x'; b.tabs[0].blocks[2].entries[0].org = 'y'; b.tabs[2].blocks[0].races.pop();
+  b.tabs[1].blocks[0].posts.unshift({ _id: 'n', title: 'New' }); b.tabs[0].blocks[4].rows.reverse();
+  const got = ops();
+  assert.equal(got.length, 5);
+  assert.ok(got.includes('edit profile')); assert.ok(got.some((x) => /^edit About > Experience > /.test(x)));
+  assert.ok(got.some((x) => /^del Running > Racing > /.test(x))); assert.ok(got.includes('add Writing > Writing > New')); assert.ok(got.includes('move About > Projects'));
+});
+
+test('paths map between languages by id; versions group by time', () => {
+  const [en, ko] = pair();
+  ko.tabs[0].blocks.reverse();
+  assert.deepEqual(A.mapPath(['tabs', 0, 'blocks', 1, 'rows', 0], en, ko), ['tabs', 0, 'blocks', 2, 'rows', 0]);
+  ko.tabs[0].blocks[2].rows = [];
+  assert.deepEqual(A.mapPath(['tabs', 0, 'blocks', 1, 'rows', 0], en, ko), ['tabs', 0, 'blocks', 2]);
+  const v = A.groupVersions([[{ sha: 'a', date: '2026-01-01T00:01:00Z' }, { sha: 'c', date: '2026-01-01T00:00:00Z' }], [{ sha: 'b', date: '2026-01-01T00:01:10Z' }]].map((l) => l), 10);
+  assert.deepEqual(v.map((x) => x.sha), ['b']);
+});

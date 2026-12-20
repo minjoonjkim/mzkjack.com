@@ -1144,10 +1144,7 @@
   }
 
   /* ---------- blog: a small Markdown subset ---------- */
-  function slugify(s) {
-    return String(s || '').toLowerCase().trim()
-      .replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'post';
-  }
+  var slugify = Core.slugify;
 
   // Escape first, then stash finished HTML behind markers so later passes
   // cannot reach inside it.
