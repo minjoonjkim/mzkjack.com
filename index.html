@@ -1461,32 +1461,34 @@
   }
 
   var LIST_OF = { entries: 'entries', table: 'rows', courses: 'courses', skills: 'rows', stats: 'stats', cards: 'cards', races: 'races', posts: 'posts', blog: 'posts' };
-  // A tab with several sections shows them one at a time, behind a row of buttons made
-  // from their titles. Remembered by section id, so it survives a change of language.
+  // A tab with several sections shows them behind a row of buttons made from their titles.
+  // A section can sit behind another one's button (`under`). Remembered by section id, so it survives a change of language.
   var chosen = {};
   function segKey(b, i) { return b._id || 'n' + i; }
-  function segmented(tab) { return tab.blocks.length > 2; }
+  function segmented(tab) { return tab.blocks.length > 2 && Core.leads(tab.blocks).length > 1; }
   function chosenIndex(tab) {
     var at = tab.blocks.map(segKey).indexOf(chosen[tab.id]);
-    return at < 0 ? 0 : at;
+    return at < 0 ? Core.leads(tab.blocks)[0] : Core.leadOf(tab.blocks, at);
   }
   function segmentBar(tab) {
-    return '<div class="segs" role="tablist" aria-label="' + esc(tab.label) + '">' + tab.blocks.map(function (b, i) {
-      return '<button type="button" class="seg" role="tab" id="seg-' + i + '" data-seg="' + i + '" aria-controls="sec-' + i + '">' + esc(b.title || T.untitled) + '</button>';
+    return '<div class="segs" role="tablist" aria-label="' + esc(tab.label) + '">' + Core.leads(tab.blocks).map(function (i) {
+      var b = tab.blocks[i], own = tab.blocks.map(function (x, n) { return n; }).filter(function (n) { return Core.leadOf(tab.blocks, n) === i; });
+      return '<button type="button" class="seg" role="tab" id="seg-' + i + '" data-seg="' + i + '" aria-controls="sec-' + own.join(' sec-') + '">' + esc(b.title || T.untitled) + '</button>';
     }).join('') + '</div>';
   }
   function showSegment(tab, i) {
     chosen[tab.id] = segKey(tab.blocks[i], i);
-    Array.prototype.forEach.call(el('main').querySelectorAll('.seg'), function (s, n) {
-      s.setAttribute('aria-selected', n === i);
-      s.tabIndex = n === i ? 0 : -1;
+    Array.prototype.forEach.call(el('main').querySelectorAll('.seg'), function (s) {
+      var on = +s.dataset.seg === i;
+      s.setAttribute('aria-selected', on);
+      s.tabIndex = on ? 0 : -1;
     });
     Array.prototype.forEach.call(el('main').querySelectorAll('.section[data-block]'), function (s) {
-      var n = +s.dataset.block;
+      var n = +s.dataset.block, lead = Core.leadOf(tab.blocks, n);
       s.id = 'sec-' + n;
       s.setAttribute('role', 'tabpanel');
-      s.setAttribute('aria-labelledby', 'seg-' + n);
-      s.hidden = n !== i;
+      s.setAttribute('aria-labelledby', 'seg-' + lead);
+      s.hidden = lead !== i;
     });
     initClamps();
     initCarousels();
@@ -1499,10 +1501,10 @@
   el('main').addEventListener('keydown', function (e) {
     var s = e.target.closest('.seg'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!s || !step) return;
-    var all = el('main').querySelectorAll('.seg'), i = (+s.dataset.seg + step + all.length) % all.length;
+    var all = Array.prototype.slice.call(el('main').querySelectorAll('.seg')), to = all[(all.indexOf(s) + step + all.length) % all.length];
     e.preventDefault();
-    showSegment(currentTab(), i);
-    all[i].focus();
+    showSegment(currentTab(), +to.dataset.seg);
+    to.focus();
   });
 
   function renderBlock(b, tabIndex, i) {

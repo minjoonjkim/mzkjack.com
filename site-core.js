@@ -35,9 +35,9 @@
   /* ---------- content migrations ----------
      Run on every load, by the site and by the editor, so content files written
      before the redesign keep working untouched. Each step is idempotent. The
-     result carries site.schema = 2: the tab merge runs once, and tabs stay freely
-     editable afterwards. */
-  var SCHEMA = 2;
+     result carries site.schema = 3: the tab merge and the grouping run once, and
+     tabs stay freely editable afterwards. */
+  var SCHEMA = 3;
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function tabById(c, id) { return c.tabs.filter(function (t) { return t && t.id === id; })[0] || null; }
 
@@ -59,7 +59,7 @@
   };
   function mergeTabs(c) {
     if (!Array.isArray(c.tabs)) c.tabs = [];
-    if (c.site && c.site.schema >= SCHEMA) return c;
+    if (c.site && c.site.schema >= 2) return c;
     c.tabs.forEach(function (t) { if (!Array.isArray(t.blocks)) t.blocks = []; });
     var study = tabById(c, 'study');
     var home = tabById(c, 'about') || c.tabs.filter(function (t) { return t !== study; })[0];
@@ -98,6 +98,47 @@
     return c;
   }
 
+  // 4. The eight sections of the first tab share four buttons: section -> the section
+  //    whose button it sits behind. By id, which is the same in both languages.
+  var JOINS = { '2yvoym': '8xp0ai', 'd16um7': 'emme39', 'hd94uz': 'qip6ci', '81gbis': 'qip6ci' };
+  function groupSections(c) {
+    if (c.site && c.site.schema >= 3) return c;
+    var home = tabById(c, 'about');
+    if (!home) return c;
+    home.label = { 'About': 'Profile', '소개': '프로필' }[home.label] || home.label;
+    var blocks = home.blocks || [];
+    function find(id) { return blocks.filter(function (b) { return b && b._id === id; })[0]; }
+    blocks.forEach(function (b) {
+      if (b && typeof b.under !== 'string' && JOINS.hasOwnProperty(b._id) && find(JOINS[b._id])) b.under = JOINS[b._id];
+    });
+    // Education moves down to the sections it now opens, after work and projects.
+    var school = find('qip6ci'), first = blocks.filter(function (b) { return b && b.under === 'qip6ci'; })[0];
+    if (school && first) {
+      blocks.splice(blocks.indexOf(school), 1);
+      blocks.splice(blocks.indexOf(first), 0, school);
+    }
+    return c;
+  }
+
+  // The section whose button shows section i: its own, unless `under` names another one.
+  // A name that leads nowhere, or round in a circle, leaves the section on its own.
+  function leadOf(blocks, i) {
+    var seen = {}, at = i;
+    while (blocks[at].under) {
+      seen[at] = true;
+      var next = -1;
+      for (var j = 0; j < blocks.length; j++) if (blocks[j]._id === blocks[at].under) { next = j; break; }
+      if (next < 0) return at;
+      if (seen[next]) return i;
+      at = next;
+    }
+    return at;
+  }
+  // Positions of the sections that have a button, in page order.
+  function leads(blocks) {
+    return blocks.map(function (b, i) { return i; }).filter(function (i) { return leadOf(blocks, i) === i; });
+  }
+
   // Changes the object in place and returns it.
   function migrate(c) {
     if (!isObj(c)) return c;
@@ -105,6 +146,7 @@
     addHeroFields(c);
     mergeTabs(c);
     addTableLayout(c);
+    groupSections(c);
     if (!(c.site.schema >= SCHEMA)) c.site.schema = SCHEMA;
     return c;
   }
@@ -177,7 +219,7 @@
   root.SiteCore = {
     slugify: slugify,
     icon: icon, ICONS: ICONS,
-    SCHEMA: SCHEMA, migrate: migrate, addHeroFields: addHeroFields, mergeTabs: mergeTabs, addTableLayout: addTableLayout,
+    SCHEMA: SCHEMA, migrate: migrate, leadOf: leadOf, leads: leads, addHeroFields: addHeroFields, mergeTabs: mergeTabs, addTableLayout: addTableLayout,
     resolveAlias: resolveAlias,
     RACE_KM: RACE_KM, raceKind: raceKind, raceKm: raceKm, isoDate: isoDate, durationSeconds: durationSeconds,
     paceFor: paceFor, isUpcoming: isUpcoming, raceStats: raceStats
