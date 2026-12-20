@@ -60,6 +60,8 @@ Dates are accepted as `2026-10-25`, `2026.10.25` or `2026/10/25` and normalised.
 
 Race counts come from the entries themselves — a race dated in the future is listed as *Upcoming* and left out of the totals until the day passes. Races are ordered by date, newest first, so there is nothing to reorder by hand. Distances: `full`, `half`, `10k`, `5k`, `ultra`, `trail`, `tri`, `hyrox`, `other`; set `km` for anything without a fixed distance.
 
+A tab with three or more sections shows one at a time, behind a row of buttons made from the section titles. Adding, renaming or reordering sections changes the buttons with them.
+
 ## Profile and migrations
 
 `profile.headline` is the sentence under your name; blank shows the first role. `profile.resumeUrl` adds a Resume button; blank uses the other language's file, and with neither there is no button.
