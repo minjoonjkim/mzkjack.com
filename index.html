@@ -535,6 +535,20 @@
   }
   .ed-add:hover { background: var(--fill-2); }
   .ed-blank { color: var(--gray); font-weight: 400; }
+  body.preview .section > h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  body.preview .hero { position: relative; }
+  .ed-tools { display: flex; gap: 4px; letter-spacing: 0; }
+  .hero > .ed-tools { position: absolute; top: 12px; right: 12px; }
+  .ed-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--white); color: var(--black); font-size: 13px; font-weight: 600; line-height: 20px;
+  }
+  .ed-btn:hover { background: var(--black); border-color: var(--black); color: var(--white); }
+  .ed-btn.del:hover { background: #B3261E; border-color: #B3261E; }
+  .ed-btn.only { padding: 0 8px; }
+  .ed-bar { position: absolute; z-index: 15; display: flex; gap: 4px; }
+  .ed-bar .ed-btn { box-shadow: var(--lift); }
+  @media (hover: none) { .ed-bar { display: none; } .ed-btn { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -1576,6 +1590,12 @@
     if (btn) setLang(btn.dataset.lang);
   });
 
+  // Edit opens the editor on the same page.
+  el('footer').addEventListener('click', function (e) {
+    var a = e.target.closest('.edit-link');
+    if (a) a.href = 'admin.html#' + route;
+  });
+
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
   window.addEventListener('resize', moveInk);
 
@@ -1601,25 +1621,74 @@
     document.body.classList.add('preview');
     el('lang').hidden = true;
     var send = function (msg) { window.parent.postMessage(msg, location.origin); };
+    var words = { edit: T.edit, del: '', tabs: '' };
+    var toolsFor = function (path, del) {
+      var p = esc(JSON.stringify(path));
+      return '<button type="button" class="ed-btn" data-act="edit" data-path="' + p + '">' + icon('pencil') + esc(words.edit) + '</button>' +
+        (del ? '<button type="button" class="ed-btn del only" data-act="del" data-path="' + p + '" aria-label="' + esc(words.del) + '" title="' + esc(words.del) + '">' + icon('trash') + '</button>' : '');
+    };
+    // Sections, the first screen and the tabs always show their buttons.
+    var decorate = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#main .section[data-edit] > h2'), function (h) {
+        if (!h.querySelector('.ed-tools')) h.insertAdjacentHTML('beforeend', '<span class="ed-tools">' + toolsFor(JSON.parse(h.parentNode.getAttribute('data-edit')), true) + '</span>');
+      });
+      if (!el('hero').querySelector('.ed-tools')) el('hero').insertAdjacentHTML('beforeend', '<span class="ed-tools">' + toolsFor(['profile'], false) + '</span>');
+      var tabs = el('ed-tabs') || document.createElement('button');
+      tabs.id = 'ed-tabs'; tabs.type = 'button'; tabs.className = 'ed-btn';
+      tabs.setAttribute('data-act', 'edit'); tabs.setAttribute('data-path', '[]');
+      tabs.innerHTML = icon('pencil') + esc(words.tabs);
+      if (!tabs.parentNode) el('lang').parentNode.appendChild(tabs);
+    };
+    // One small bar follows the pointer from item to item; it sits in the item's top corner.
+    var bar = document.createElement('div');
+    bar.className = 'ed-bar'; bar.hidden = true;
+    document.body.appendChild(bar);
+    var barFor = null;
+    var showBar = function (n) {
+      if (n === barFor && !bar.hidden) return;
+      barFor = n;
+      bar.hidden = !n;
+      if (!n) return;
+      var path = JSON.parse(n.getAttribute('data-edit')), r = n.getBoundingClientRect();
+      bar.innerHTML = toolsFor(path, path.length > 2);
+      var top = Math.max(r.top + 6, document.querySelector('.site-header').offsetHeight + 8);
+      bar.style.top = top + window.scrollY + 'px';
+      bar.style.left = Math.max(8, Math.min(r.right, window.innerWidth) - bar.offsetWidth - 8) + 'px';
+    };
+    document.addEventListener('mouseover', function (e) {
+      if (bar.contains(e.target)) return;
+      var n = e.target.closest('[data-edit]');
+      showBar(n && n.id !== 'hero' && !n.classList.contains('section') ? n : null);
+    });
+    document.documentElement.addEventListener('mouseleave', function () { showBar(null); });
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.type !== 'site-content' || !e.data.content) return;
       PREVIEW_ASSETS = e.data.assets || {};
       otherResume = e.data.otherResume || '';
+      if (e.data.words) words = e.data.words;
+      showBar(null);
       var y = window.scrollY, before = route;
       renderAll(e.data.content, e.data.lang || lang, e.data.route || route);
+      decorate();
       if (route === before) window.scrollTo({ top: y, behavior: 'auto' });
-      var key = e.data.select ? JSON.stringify(e.data.select) : '';
+      var key = e.data.select ? JSON.stringify(e.data.select) : '', goal = e.data.reveal ? JSON.stringify(e.data.reveal) : '';
       Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'), function (n) {
         n.classList.toggle('ed-on', n.getAttribute('data-edit') === key);
-        if (n.getAttribute('data-edit') !== key) return;
+        if (n.getAttribute('data-edit') !== goal) return;
         var box = n.getBoundingClientRect();
-        if (e.data.reveal && (box.top < 60 || box.top > window.innerHeight - 80)) n.scrollIntoView({ block: 'center', behavior: 'auto' });
+        if ((box.top < 60 || box.top > window.innerHeight - 80)) n.scrollIntoView({ block: 'center', behavior: 'auto' });
       });
     });
     // These keep working as on the site; everything else is for editing.
     var LIVE = '.text-btn, .race-filter, .race-toggle-all, .c-nav, .course-sum, .profile-toggle';
     document.addEventListener('click', function (e) {
-      if (e.target.closest('.tab, .doc-back')) { setTimeout(function () { send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
+      if (e.target.closest('.tab, .doc-back')) { setTimeout(function () { decorate(); showBar(null); send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        e.preventDefault(); e.stopPropagation(); showBar(null);
+        send({ type: act.getAttribute('data-act') === 'del' ? 'preview-del' : 'preview-edit', path: JSON.parse(act.getAttribute('data-path')) });
+        return;
+      }
       if (e.target.closest(LIVE)) return;
       e.preventDefault(); e.stopPropagation();
       var add = e.target.closest('[data-add]');
@@ -1629,6 +1698,12 @@
     }, true);
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); send({ type: 'preview-undo', redo: e.shiftKey || /y/i.test(e.key) }); return; }
+      if (e.key === 'Escape') { send({ type: 'preview-close' }); return; }
+      if (e.key === 'Delete' && e.target.hasAttribute && e.target.hasAttribute('data-edit')) {
+        var gone = JSON.parse(e.target.getAttribute('data-edit'));
+        if (gone.length > 2) { e.preventDefault(); send({ type: 'preview-del', path: gone }); }
+        return;
+      }
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-edit')) { e.preventDefault(); e.target.click(); }
     });
   }

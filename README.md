@@ -22,17 +22,17 @@ Personal website of Minjoon Jack Kim. Static HTML, no build step, hosted on GitH
 
 The site is available in English and Korean. Visitors switch with the **ENG / 한국어** control in the header; the choice is remembered in the browser, and a first visit from a Korean-language browser starts in Korean. `?lang=ko` or `?lang=en` in the URL forces one. Everything the page says on its own (dates, race tallies, empty states, buttons) follows the chosen language; everything else comes from the matching content file.
 
-`content.js` is English and `content.ko.js` is Korean. The words in each are written separately and never copied between them. In the editor, the **ENG / 한국어** switch above the preview chooses which language you are looking at and editing.
+`content.js` is English and `content.ko.js` is Korean. The words in each are written separately and never copied between them. In the editor, the **ENG / 한국어** switch above the page chooses which language you are looking at and editing.
 
 The page layout is shared. When you move, add or remove a tab or a section in either language, the editor makes the same change in the other one and publishes both files together. A section that is new to the other language shows up with its text blank, ready to translate. Photos, dates, links and other data that has no language are mirrored the same way. Tabs are matched by their id (`about`, `blogs`, `hobbies`) and sections by a shared `_id`, so keep those the same in both files if you edit them by hand.
 
 ## Editing content
 
-**Option A: the editor.** Click **Edit** in the site footer (or open `https://mzkjack.com/admin.html`) and enter your password. The preview is on the left and one editing panel on the right.
+**Option A: the editor.** Click **Edit** in the site footer (or open `https://mzkjack.com/admin.html`) and enter your password. You see the site itself, with an **Edit** button on every section. The editing panel opens on the right only while you edit, and **Done** closes it.
 
-- **Edit** by clicking anything in the preview. The path at the top of the panel (About > Experience > RLWRLD) leads back up.
+- **Edit** a section with its button, or an item by pointing at it: Edit and Delete appear in its corner. Clicking the item works too. The path at the top of the panel (About > Experience) leads back up. **Edit tabs** holds the tabs, the profile and the site title.
 - **Add** with the button under each section, or with **New** in the top bar: blog post, race result, short update, section.
-- **Reorder** by dragging the handle, or with Alt and the up or down arrow. **Delete** with the bin; the message that appears can undo it.
+- **Reorder** in the section's panel by dragging the handle, or with Alt and the up or down arrow. **Delete** with the bin; the message that appears can undo it.
 - **Undo / redo** with Ctrl+Z and Ctrl+Shift+Z, up to 100 steps, across both languages.
 - **Races:** choosing a distance fills in the kilometres, and the pace follows from the finish time until you type your own.
 - **On a phone** the editor opens on a short menu: race result, photos, short update.
