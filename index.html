@@ -193,11 +193,15 @@
   .cv-main > * { animation: rise 0.3s var(--ease) both; }
 
   .entries { display: grid; gap: 24px; }
-  .entry { display: grid; gap: 2px; }
+  /* A dot per entry and a line down to the next one, like the race timeline.
+     Filled while it is going on, hollow once it is over. */
+  .entry { display: grid; gap: 2px; position: relative; padding-left: 24px; }
+  .entry:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 11px; bottom: -35px; width: 2px; background: var(--line); }
+  .entry::after { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--white); border: 2px solid var(--primary-text); }
+  .entry.now::after { background: var(--primary-text); }
   .entry-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; }
   .entry .when { color: var(--gray); white-space: nowrap; font-size: 13px; }
   .entry .when.current { color: var(--primary-text); font-weight: 600; }
-  .entry .when.current::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-right: 8px; }
   .entry .org { color: var(--dim); }
   .entry .org .sep { color: var(--gray); margin: 0 8px; }
   .entry ul { margin-top: 8px; padding-left: 18px; display: grid; gap: 8px; max-width: 780px; }
@@ -513,7 +517,7 @@
     .doc-inner { padding: 24px 20px 40px; }
     .doc-head h1 { font-size: 26px; }
     .doc-body { font-size: 16px; }
-    .tl-year { padding-left: 20px; }
+    .tl-year, .entry { padding-left: 20px; }
     .tl-year > h3::before { left: -20px; }
     /* Badge, name and meta stay on one line; only the numbers drop below it. */
     .race-row, .race-row.plain { flex-wrap: wrap; gap: 2px 8px; padding: 8px 4px; }
@@ -981,7 +985,7 @@
         var e = x.o;
         var orgParts = [e.org, e.location].filter(Boolean).map(esc).join('<span class="sep">·</span>');
         var bullets = (e.bullets || []).filter(Boolean);
-        return '<article class="entry"' + ed(P.concat('entries', x.i)) + '>' +
+        return '<article class="entry' + (e.current ? ' now' : '') + '"' + ed(P.concat('entries', x.i)) + '>' +
           '<div class="entry-head"><h3>' + nameOf(e.heading) + '</h3>' +
           (e.when ? '<span class="when num' + (e.current ? ' current' : '') + '">' + esc(e.when) + '</span>' : '') + '</div>' +
           (orgParts ? '<p class="org">' + orgParts + '</p>' : '') +
