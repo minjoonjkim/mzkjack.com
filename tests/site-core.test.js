@@ -130,3 +130,14 @@ test('paths map between languages by id; versions group by time', () => {
   const v = A.groupVersions([[{ sha: 'a', date: '2026-01-01T00:01:00Z' }, { sha: 'c', date: '2026-01-01T00:00:00Z' }], [{ sha: 'b', date: '2026-01-01T00:01:10Z' }]].map((l) => l), 10);
   assert.deepEqual(v.map((x) => x.sha), ['b']);
 });
+
+test('a row that lost its id in one file takes it back; a really new row does not', () => {
+  const en = S.migrate(live('content.js')), ko = S.migrate(live('content.ko.js')), was = clone(ko);
+  (function strip(n) { if (n && typeof n === 'object') { delete n._id; Object.values(n).forEach(strip); } })(en);
+  A.borrowIds(en, ko); A.ensureRowIds(en); A.syncNode(en, ko);
+  assert.deepEqual(ko, was);
+  en.tabs[2].blocks[0].races.unshift({ name: 'Hand made' });
+  A.borrowIds(en, ko); A.ensureRowIds(en); A.syncNode(en, ko);
+  assert.equal(ko.tabs[2].blocks[0].races[0].name, '');
+  assert.equal(ko.tabs[2].blocks[0].races[1].name, was.tabs[2].blocks[0].races[0].name);
+});

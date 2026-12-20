@@ -221,6 +221,25 @@
     Object.keys(node).forEach(function (k) { ensureRowIds(node[k], k); });
   }
 
+  // A row edited by hand can lose its _id in one file only. While both lists are equally
+  // long it takes back the id of the row in the same place, so the pair is not torn apart.
+  function borrowIds(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return;
+      var used = {};
+      a.concat(b).forEach(function (r) { if (isObj(r) && r._id) used[r._id] = (used[r._id] || 0) + 1; });
+      a.forEach(function (r, i) {
+        var s = b[i];
+        if (!isObj(r) || !isObj(s)) return;
+        if (!r._id && s._id && used[s._id] === 1) r._id = s._id;
+        else if (!s._id && r._id && used[r._id] === 1) s._id = r._id;
+        if (r._id === s._id && r.id === s.id) borrowIds(r, s);
+      });
+      return;
+    }
+    if (isObj(a) && isObj(b)) Object.keys(a).forEach(function (k) { if (k !== 'media') borrowIds(a[k], b[k]); });
+  }
+
   function normalizeMedia(list) {
     return (Array.isArray(list) ? list : []).filter(function (m) { return m && m.src; })
       .map(function (m) { return { type: m.type || 'image', src: m.src, alt: m.alt || '' }; });
@@ -440,7 +459,7 @@
   }
 
   root.AdminCore = {
-    SHARED_KEYS: SHARED_KEYS, ROWS: ROWS, newId: newId, scaffold: scaffold, ensureRowIds: ensureRowIds, normalizeMedia: normalizeMedia,
+    SHARED_KEYS: SHARED_KEYS, ROWS: ROWS, newId: newId, scaffold: scaffold, ensureRowIds: ensureRowIds, borrowIds: borrowIds, normalizeMedia: normalizeMedia,
     compactMedia: compactMedia, syncNode: syncNode, diffContent: diffContent, mapPath: mapPath, groupVersions: groupVersions, nameOf: nameOf,
     utf8ToB64: utf8ToB64, b64ToUtf8: b64ToUtf8, bytesToB64: bytesToB64,
     sealVault: sealVault, openVault: openVault,

@@ -78,7 +78,9 @@
   /* ================= content =================
      models: what is being edited. base: what is live, for listing changes.
      origin: a fingerprint of the live file, to notice a publish from elsewhere. */
-  var models, base, origin;
+  // repaired: loading gave rows ids the files do not have yet, so the next publish writes
+  // both files. Writing one alone would leave the two with different ids.
+  var models, base, origin, repaired = false;
   var lang = ui;                                            // opens in the editor's own language
   function model() { return models[lang]; }
   function other(l) { return (l || lang) === 'en' ? 'ko' : 'en'; }
@@ -93,8 +95,11 @@
   function adopt(en, ko) {
     models = { en: normalize(clone(en)), ko: normalize(clone(ko || en)) };
     origin = { en: fingerprint(models.en), ko: fingerprint(models.ko) };
+    var before = JSON.stringify(models);
+    Core.borrowIds(models.en, models.ko);
     Core.ensureRowIds(models.en);
     Core.syncNode(models.en, models.ko);
+    repaired = JSON.stringify(models) !== before;
     base = clone(models);
   }
   function getAt(path, l) { return path.reduce(function (o, k) { return o == null ? o : o[k]; }, models[l || lang]); }
@@ -157,7 +162,7 @@
   function saveNow() {
     clearTimeout(saveTimer); saveTimer = null;
     if (!db) { saveState = 'failed'; paintSave(); return Promise.resolve(); }
-    var rec = { models: models, base: base, origin: origin, publishedAt: publishedAt, savedAt: Date.now() };
+    var rec = { models: models, base: base, origin: origin, repaired: repaired, publishedAt: publishedAt, savedAt: Date.now() };
     return request(table('draft', 'readwrite').put(rec, 'current')).then(function () { savedAt = rec.savedAt; saveState = 'saved'; },
       function () { saveState = 'failed'; }).then(paintSave);
   }
@@ -174,10 +179,10 @@
   function loadDraft() {
     return openDb().then(function (d) { db = d; return request(table('draft').get('current')); }).then(function (rec) {
       if (rec && rec.models && rec.base) {
-        var live = models, liveBase = base, liveOrigin = origin;
-        models = rec.models; base = rec.base; origin = rec.origin;
+        var live = models, liveBase = base, liveOrigin = origin, liveRepaired = repaired;
+        models = rec.models; base = rec.base; origin = rec.origin; repaired = !!rec.repaired;
         publishedAt = rec.publishedAt || 0; savedAt = rec.savedAt;
-        if (!changes().length && Date.now() - publishedAt > 600000) { models = live; base = liveBase; origin = liveOrigin; savedAt = 0; }
+        if (!changes().length && Date.now() - publishedAt > 600000) { models = live; base = liveBase; origin = liveOrigin; repaired = liveRepaired; savedAt = 0; }
         else saveState = 'saved';
       }
       var text = JSON.stringify(models);
@@ -1134,7 +1139,7 @@
       });
       var texts = {};
       LANGS.forEach(function (l) {
-        if (fingerprint(models[l]) === fingerprint(base[l])) return;
+        if (!repaired && fingerprint(models[l]) === fingerprint(base[l])) return;
         chain = chain.then(function () {
           line.textContent = t('writing', LANG_NAME[l]);
           texts[l] = Core.serializeContent(models[l], l);
@@ -1144,7 +1149,7 @@
           base[l] = clone(models[l]); origin[l] = fingerprint(models[l]); publishedAt = Date.now();
         });
       });
-      return chain.then(function () { return saveNow(); }).then(function () {
+      return chain.then(function () { repaired = false; return saveNow(); }).then(function () {
         busy = false;
         paintState();
         var state = h('p', { role: 'status' }, t('rebuilding'));

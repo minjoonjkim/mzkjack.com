@@ -14,7 +14,7 @@ Personal website of Minjoon Jack Kim. Static HTML, no build step, hosted on GitH
 | `site-core.js` | Shared by the site and the editor: icons, content migrations, race arithmetic. |
 | `tests/` | `node --test "tests/*.test.js"` checks migrations, language syncing, change lists and race arithmetic. |
 | `admin-config.js` | Repo name plus your encrypted GitHub token (written by the editor on first setup). |
-| `images/profile.jpg` | Your portrait. Add it; the site shows a placeholder until it exists. |
+| `images/` | Portrait, banner and logos. The editor saves new ones under a fresh name; `profile.photo` says which portrait is in use. |
 | `media/YYYY-MM/…` | Photos, videos and route maps attached to posts and races. Created by the editor when you publish. |
 | `CNAME` | Custom domain for GitHub Pages. |
 
