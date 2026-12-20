@@ -64,7 +64,7 @@ A tab with three or more sections shows them behind a row of buttons made from t
 
 ## Profile and migrations
 
-`profile.headline` is the sentence under your name; blank shows the first role. `profile.resumeUrl` adds a Resume button; blank uses the other language's file, and with neither there is no button.
+`profile.headline` is the sentence under your name; blank shows the first role. `profile.quote` follows it in a quote typeface, without quotation marks of its own. `profile.resumeUrl` adds a Resume button; blank uses the other language's file, and with neither there is no button.
 
 Content files written before the redesign still work: `site-core.js` brings them up to date in memory (hero fields, four tabs to three, `layout` and `href` on tables, sections grouped behind buttons), and the editor saves the new shape on the next publish with `site.schema = 3`. Tab ids did not change, so existing links keep working.
 

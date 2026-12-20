@@ -534,7 +534,7 @@
   // Which fields each form shows, in order: [key, kind of field].
   var FORMS = {
     site: [['title', 'text'], ['brand', 'text'], ['description', 'area'], ['footer', 'text'], ['footerNote', 'text']],
-    profile: [['name', 'text'], ['nameKo', 'text'], ['headline', 'text'], ['resumeUrl', 'pdf'], ['photo', 'photo'], ['roles', 'lines'], ['focus', 'lines'],
+    profile: [['name', 'text'], ['nameKo', 'text'], ['headline', 'text'], ['quote', 'text'], ['resumeUrl', 'pdf'], ['photo', 'photo'], ['roles', 'lines'], ['focus', 'lines'],
       ['contact', 'list'], ['cover.image', 'image'], ['cover.theme', 'choice']],
     contact: [['label', 'text'], ['value', 'area'], ['href', 'text'], ['lines', 'list']],
     line: [['value', 'area'], ['href', 'text'], ['icon', 'image']],

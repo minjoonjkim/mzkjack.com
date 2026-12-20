@@ -41,10 +41,11 @@
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function tabById(c, id) { return c.tabs.filter(function (t) { return t && t.id === id; })[0] || null; }
 
-  // 1. Hero: a headline and a resume link, both optional.
+  // 1. Hero: a headline, a quote and a resume link, all optional.
   function addHeroFields(c) {
     c.profile = c.profile || {};
     if (typeof c.profile.headline !== 'string') c.profile.headline = '';
+    if (typeof c.profile.quote !== 'string') c.profile.quote = '';
     if (typeof c.profile.resumeUrl !== 'string') c.profile.resumeUrl = '';
     return c;
   }

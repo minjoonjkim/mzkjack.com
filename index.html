@@ -117,18 +117,24 @@
   /* ---------- Hero ---------- */
   .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%); margin-bottom: 24px; min-height: 232px; overflow: hidden; }
   .portrait {
-    width: 152px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
-    display: grid; place-items: center; align-self: center; margin: 32px 0 32px 32px;
+    width: 208px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
+    display: grid; place-items: center; align-self: start; margin: 32px 0 32px 32px;
   }
   .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .portrait img[data-missing] { display: none; }
   .portrait .placeholder { display: none; font-size: 28px; color: var(--dim); font-weight: 700; }
   .portrait.is-empty .placeholder { display: block; }
-  .hero-text { align-self: center; padding: 32px; min-width: 0; }
-  .hero h1 { font-size: 36px; line-height: 1.12; }
+  /* The name starts level with the top of the photo, the quote ends level with its foot. */
+  .hero-text { padding: 32px; min-width: 0; display: flex; flex-direction: column; }
+  .hero-more { flex: 1; display: flex; flex-direction: column; }
+  .hero h1 { font-size: 36px; line-height: 1.12; margin-top: -0.13em; }
+  .hero h1:lang(ko) { margin-top: -0.04em; }        /* Hangul stands taller than capitals */
   .name-alt { color: var(--dim); font-size: 15px; margin-top: 4px; }
   .headline { color: var(--slate); font-size: 18px; line-height: 1.45; margin-top: 12px; text-wrap: pretty; }
   .roles { display: grid; gap: 2px; color: var(--dim); margin-top: 4px; }
+  .quote { margin-top: auto; padding-top: 16px; color: var(--primary-text); font: italic 400 20px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
+  .quote::before { content: "\201C"; }
+  .quote::after { content: "\201D"; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   .cta {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 20px; border-radius: var(--radius-sm);
@@ -473,10 +479,11 @@
     .tab { flex: 1 0 auto; padding: 10px 20px; }
     .cv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .hero { margin-bottom: 12px; min-height: 200px; }
-    .hero .portrait { width: 128px; margin: 24px 0 24px 24px; }
+    .hero .portrait { width: 176px; margin: 24px 0 24px 24px; }
     .hero-text { padding: 24px; }
     .hero h1 { font-size: 28px; }
     .headline { font-size: 16px; }
+    .quote { font-size: 18px; }
     /* Stacked, the side facts fold into one line at the top of the first tab. */
     .profile { position: static; padding: 0 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
     .profile-toggle { display: flex; }
@@ -488,9 +495,9 @@
   @media (max-width: 560px) {
     .hero { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
     .hero .profile-cover { grid-column: 1 / -1; order: -1; min-height: 104px; }
-    .hero .portrait { width: 84px; margin: 20px 0 0 20px; align-self: start; }
+    .hero .portrait { width: 120px; margin: 20px 0 0 20px; }
     .hero-text { display: contents; }
-    .hero-id { align-self: center; padding: 20px 20px 0 16px; min-width: 0; }
+    .hero-id { padding: 20px 20px 0 16px; min-width: 0; }
     .hero-more { grid-column: 1 / -1; padding: 0 20px 20px; }
     .hero h1 { font-size: 24px; }
     .cta { flex: 1 1 0; }
@@ -656,7 +663,7 @@
       focus: 'Focus Areas', addPhoto: 'Add photo at', expandAll: 'Expand all', collapseAll: 'Collapse all',
       noPosts: 'No posts yet.', noArticles: 'Nothing published here yet.', allPosts: 'All posts',
       noCourses: 'No courses listed yet.',
-      resume: 'Resume', email: 'Email', more: 'Show more', less: 'Show less', profileMore: 'Affiliation, contact and interests',
+      resume: 'Resume', more: 'Show more', less: 'Show less', profileMore: 'Affiliation, contact and interests',
       totalKm: 'Total distance', bestFull: 'Best full marathon', bestHalf: 'Best half marathon', all: 'All', noDate: 'No date',
       filterBy: 'Filter by distance', openLink: 'Open link: ', blank: '(not written yet)', add: 'Add', addSection: 'Add section',
       racesCount: function (n) { return n + (n === 1 ? ' race' : ' races'); },
@@ -698,7 +705,7 @@
       focus: '\uAD00\uC2EC \uBD84\uC57C', addPhoto: '\uC0AC\uC9C4 \uCD94\uAC00 \uC704\uCE58', expandAll: '\uBAA8\uB450 \uD3BC\uCE58\uAE30', collapseAll: '\uBAA8\uB450 \uC811\uAE30',
       noPosts: '\uC544\uC9C1 \uAC8C\uC2DC\uBB3C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.', noArticles: '\uC544\uC9C1 \uBC1C\uD589\uB41C \uAE00\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.', allPosts: '\uC804\uCCB4 \uAE00',
       noCourses: '\uC544\uC9C1 \uB4F1\uB85D\uB41C \uACFC\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.',
-      resume: '이력서', email: '이메일', more: '더 보기', less: '접기', profileMore: '소속 · 연락처 · 관심 분야',
+      resume: '이력서', more: '더 보기', less: '접기', profileMore: '소속 · 연락처 · 관심 분야',
       totalKm: '누적 거리', bestFull: '풀마라톤 최고 기록', bestHalf: '하프마라톤 최고 기록', all: '전체', noDate: '날짜 없음',
       filterBy: '거리로 거르기', openLink: '링크 열기: ', blank: '(아직 작성 전)', add: '추가', addSection: '섹션 추가',
       racesCount: function (n) { return '대회 ' + n + '개'; },
@@ -885,14 +892,6 @@
     return '<a href="' + esc(href) + '"' + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(value) + '</a>';
   }
 
-  // The first mailto: link among the contact lines, for the hero button.
-  function emailOf(p) {
-    var hit = '';
-    (p.contact || []).forEach(function (c) {
-      [c].concat(c.lines || []).forEach(function (x) { if (!hit && /^mailto:/i.test(x.href || '')) hit = x.href; });
-    });
-    return hit;
-  }
   // One PDF may serve both languages: a blank link falls back to the other file's.
   var otherResume = '';
   function resumeOf(p) {
@@ -910,7 +909,7 @@
     var roles = (p.roles || []).filter(Boolean);
     var headline = p.headline || roles[0] || '';
     var rest = p.headline ? roles : roles.slice(1);
-    var mail = emailOf(p), cv = resumeOf(p);
+    var cv = resumeOf(p), quote = String(p.quote || '').trim().replace(/^["“]|["”]$/g, '');
     el('hero').innerHTML =
       '<div class="portrait" id="portrait">' +
         '<img src="' + esc(assetSrc(p.photo)) + '" alt="' + esc(p.name) + '" id="portrait-img">' +
@@ -919,9 +918,8 @@
         (p.nameKo ? '<p class="name-alt">' + esc(p.nameKo) + '</p>' : '') + '</div>' +
         '<div class="hero-more">' + (headline ? '<p class="headline">' + esc(headline) + '</p>' : '') +
         (rest.length ? '<div class="roles">' + rest.map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('') + '</div>' : '') +
-        (cv || mail ? '<div class="hero-cta">' +
-          (cv ? '<a class="cta main" href="' + esc(assetSrc(cv)) + '" target="_blank" rel="noopener">' + esc(T.resume) + '</a>' : '') +
-          (mail ? '<a class="cta' + (cv ? '' : ' main') + '" href="' + esc(mail) + '">' + esc(T.email) + '</a>' : '') + '</div>' : '') +
+        (quote ? '<blockquote class="quote">' + esc(quote) + '</blockquote>' : '') +
+        (cv ? '<div class="hero-cta"><a class="cta main" href="' + esc(assetSrc(cv)) + '" target="_blank" rel="noopener">' + esc(T.resume) + '</a></div>' : '') +
         '</div></div>' +
       '<div class="profile-cover cover-' + theme + (wall ? ' has-image' : '') + '"' +
         (wall ? ' style="background-image:url(\'' + wall + '\')"' : '') + ' aria-hidden="true"></div>';
