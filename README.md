@@ -15,6 +15,7 @@ Personal website of Minjoon Jack Kim. Static HTML, no build step, hosted on GitH
 | `tests/` | `node --test "tests/*.test.js"` checks migrations, language syncing, change lists and race arithmetic. |
 | `admin-config.js` | Repo name plus your encrypted GitHub token (written by the editor on first setup). |
 | `images/` | Portrait, banner and logos. The editor saves new ones under a fresh name; `profile.photo` says which portrait is in use. |
+| `fonts/` | Metropolis (public domain), the site typeface: the free face closest to Proxima Nova. Latin only; Hangul uses the system font. |
 | `media/YYYY-MM/…` | Photos, videos and route maps attached to posts and races. Created by the editor when you publish. |
 | `CNAME` | Custom domain for GitHub Pages. |
 

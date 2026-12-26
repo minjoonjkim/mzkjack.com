@@ -43,13 +43,19 @@
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
 
+  /* Metropolis: the free face closest to Proxima Nova. Latin only, so Hangul falls through to the system gothic. */
+  @font-face { font-family: "Metropolis"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/metropolis-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/metropolis-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/metropolis-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/metropolis-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/metropolis-700-normal.woff2") format("woff2"); }
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   html { min-width: 320px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--slate);
-    font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     font-size: var(--p); line-height: var(--p-lh);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     min-height: 100vh; display: flex; flex-direction: column;
@@ -75,7 +81,7 @@
   .site-header.scrolled { border-bottom-color: var(--line); }
   .site-header .shell { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .brand {
-    font-family: "Helvetica Neue", Helvetica, Arial, "Lucida Grande", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+    font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
     font-weight: 700; color: var(--black); white-space: nowrap;
     display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: 0.01em;
   }
@@ -115,23 +121,23 @@
   .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 
   /* ---------- Hero ---------- */
-  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%); margin-bottom: 24px; min-height: 232px; overflow: hidden; }
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%); margin-bottom: 24px; min-height: 0; overflow: hidden; }
   .portrait {
-    width: 208px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
-    display: grid; place-items: center; align-self: start; margin: 32px 0 32px 32px;
+    width: 148px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
+    display: grid; place-items: center; align-self: start; margin: 20px 0 20px 20px;
   }
   .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .portrait img[data-missing] { display: none; }
   .portrait .placeholder { display: none; font-size: 28px; color: var(--dim); font-weight: 700; }
   .portrait.is-empty .placeholder { display: block; }
   /* The name starts level with the top of the photo. */
-  .hero-text { padding: 32px; min-width: 0; }
-  .hero h1 { font-size: 36px; line-height: 1.12; margin-top: -0.13em; }
+  .hero-text { padding: 20px; min-width: 0; }
+  .hero h1 { font-size: 28px; line-height: 1.12; margin-top: -0.13em; }
   .hero h1:lang(ko) { margin-top: -0.04em; }        /* Hangul stands taller than capitals */
-  .name-alt { color: var(--dim); font-size: 15px; margin-top: 4px; }
-  .headline { color: var(--slate); font-size: 18px; line-height: 1.45; margin-top: 12px; text-wrap: pretty; }
+  .name-alt { color: var(--dim); font-size: 14px; margin-top: 2px; }
+  .headline { color: var(--slate); font-size: 16px; line-height: 1.45; margin-top: 8px; text-wrap: pretty; }
   .roles { display: grid; gap: 2px; color: var(--dim); margin-top: 4px; }
-  .quote { margin-top: 12px; color: var(--primary-text); font: italic 400 20px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
+  .quote { margin-top: 8px; color: var(--primary-text); font: italic 400 17px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
   .quote::before { content: "\201C"; }
   .quote::after { content: "\201D"; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
@@ -477,12 +483,12 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab { flex: 1 0 auto; padding: 10px 20px; }
     .cv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .hero { margin-bottom: 12px; min-height: 200px; }
-    .hero .portrait { width: 176px; margin: 24px 0 24px 24px; }
-    .hero-text { padding: 24px; }
-    .hero h1 { font-size: 28px; }
-    .headline { font-size: 16px; }
-    .quote { font-size: 18px; }
+    .hero { margin-bottom: 12px; }
+    .hero .portrait { width: 132px; margin: 16px 0 16px 16px; }
+    .hero-text { padding: 16px; }
+    .hero h1 { font-size: 26px; }
+    .headline { font-size: 15px; }
+    .quote { font-size: 16px; }
     /* Stacked, the side facts fold into one line at the top of the first tab. */
     .profile { position: static; padding: 0 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
     .profile-toggle { display: flex; }
@@ -1659,6 +1665,8 @@
 
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
   window.addEventListener('resize', moveInk);
+  // Labels change width once the web font replaces the fallback.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
 
   // The header only grows a shadow once the page has moved under it.
   var header = document.querySelector('.site-header');
