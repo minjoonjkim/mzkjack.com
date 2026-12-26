@@ -133,7 +133,7 @@ test('diff names adds, edits, deletes and moves', () => {
   const a = S.migrate(live('content.js')), b = clone(a), ops = () => A.diffContent(a, b).map((x) => x.op + ' ' + x.path.join(' > '));
   assert.deepEqual(ops(), []);
   b.profile.headline = 'x'; b.tabs[0].blocks[1].entries[0].org = 'y'; b.tabs[2].blocks[0].races.pop();
-  b.tabs[1].blocks[0].posts.unshift({ _id: 'n', title: 'New' }); b.tabs[0].blocks[3].rows.reverse();
+  b.tabs[1].blocks[0].posts.unshift({ _id: 'n', title: 'New' }); b.tabs[0].blocks.find((x) => x.title === 'Projects').rows.reverse();
   const got = ops();
   assert.equal(got.length, 5);
   assert.ok(got.includes('edit profile')); assert.ok(got.some((x) => /^edit Profile > Experience > /.test(x)));

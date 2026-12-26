@@ -145,36 +145,6 @@ window.SITE_CONTENT = {
           "_id": "8xp0ai"
         },
         {
-          "type": "entries",
-          "title": "Extracurricular",
-          "entries": [
-            {
-              "heading": "Associate Consultant Trainee",
-              "org": "Nittany Lion Consulting Group",
-              "location": "",
-              "when": "Jan 2024 – May 2024",
-              "current": false,
-              "bullets": [
-                "Completed a selective ten-week bootcamp in consulting fundamentals: market sizing, issue tree analysis, hypothesis-driven problem solving, and client communication frameworks."
-              ],
-              "_id": "ak200c"
-            },
-            {
-              "heading": "TMT, Vice President",
-              "org": "Penn State Capital College Student Investment Fund",
-              "location": "",
-              "when": "Oct 2021 – May 2023",
-              "current": false,
-              "bullets": [
-                "Produced valuation reports and weekly industry briefings using DCF models, comparable company analysis and EDGAR data, and presented buy/sell recommendations to the investment committee.",
-                "Managed a $100M simulated portfolio, returning 35% over the reporting period through sector rotation analysis and relative strength screening."
-              ],
-              "_id": "ak200d"
-            }
-          ],
-          "_id": "2yvoym"
-        },
-        {
           "type": "table",
           "title": "Projects",
           "rows": [
@@ -255,6 +225,36 @@ window.SITE_CONTENT = {
             }
           ],
           "_id": "hd94uz"
+        },
+        {
+          "type": "entries",
+          "title": "Extracurricular",
+          "entries": [
+            {
+              "heading": "Associate Consultant Trainee",
+              "org": "Nittany Lion Consulting Group",
+              "location": "",
+              "when": "Jan 2024 – May 2024",
+              "current": false,
+              "bullets": [
+                "Completed a selective ten-week bootcamp in consulting fundamentals: market sizing, issue tree analysis, hypothesis-driven problem solving, and client communication frameworks."
+              ],
+              "_id": "ak200c"
+            },
+            {
+              "heading": "TMT, Vice President",
+              "org": "Penn State Capital College Student Investment Fund",
+              "location": "",
+              "when": "Oct 2021 – May 2023",
+              "current": false,
+              "bullets": [
+                "Produced valuation reports and weekly industry briefings using DCF models, comparable company analysis and EDGAR data, and presented buy/sell recommendations to the investment committee.",
+                "Managed a $100M simulated portfolio, returning 35% over the reporting period through sector rotation analysis and relative strength screening."
+              ],
+              "_id": "ak200d"
+            }
+          ],
+          "_id": "2yvoym"
         }
       ]
     },
