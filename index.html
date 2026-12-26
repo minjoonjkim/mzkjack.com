@@ -43,13 +43,19 @@
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
 
+  /* Metropolis: the free face closest to Proxima Nova. Latin only, so Hangul falls through to the system gothic. */
+  @font-face { font-family: "Metropolis"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/metropolis-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/metropolis-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/metropolis-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/metropolis-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/metropolis-700-normal.woff2") format("woff2"); }
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   html { min-width: 320px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--slate);
-    font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     font-size: var(--p); line-height: var(--p-lh);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     min-height: 100vh; display: flex; flex-direction: column;
@@ -75,7 +81,7 @@
   .site-header.scrolled { border-bottom-color: var(--line); }
   .site-header .shell { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .brand {
-    font-family: "Helvetica Neue", Helvetica, Arial, "Lucida Grande", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+    font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
     font-weight: 700; color: var(--black); white-space: nowrap;
     display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: 0.01em;
   }
@@ -93,16 +99,6 @@
   .lang-switch button { font-size: 12px; line-height: 20px; padding: 6px 12px; }
   .tab:hover, .lang-switch button:hover, .tab[aria-selected="true"] { color: var(--black); }
   .lang-switch button[aria-pressed="true"] { background: var(--white); color: var(--black); box-shadow: var(--lift); }
-  /* Sections of a long tab, one at a time. Wraps instead of scrolling so every choice is in sight. */
-  .segs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--fill); }
-  .seg {
-    appearance: none; border: 0; background: none; cursor: pointer; flex: 1 1 auto; padding: 8px 10px; white-space: nowrap;
-    border-radius: var(--radius-sm); color: var(--dim); font-size: 13px; line-height: 20px; font-weight: 600; transition: color 0.2s var(--ease), background 0.2s var(--ease);
-  }
-  .seg:hover { color: var(--black); }
-  .seg[aria-selected="true"] { background: var(--primary-text); color: var(--white); }
-  .segmented > .section { margin-top: 0; }
-  @media print { .segs { display: none; } .segmented > .section[hidden] { display: block !important; } }
   .tab-ink {
     position: absolute; left: 0; top: 2px; bottom: 2px; width: 0; border-radius: var(--radius-sm);
     background: var(--white); box-shadow: var(--lift); pointer-events: none;
@@ -115,23 +111,23 @@
   .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 
   /* ---------- Hero ---------- */
-  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%); margin-bottom: 24px; min-height: 232px; overflow: hidden; }
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 36%); margin-bottom: 24px; min-height: 0; overflow: hidden; }
   .portrait {
-    width: 208px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
-    display: grid; place-items: center; align-self: start; margin: 32px 0 32px 32px;
+    width: 148px; aspect-ratio: 1; border-radius: var(--portrait-radius); overflow: hidden; background: var(--bg);
+    display: grid; place-items: center; align-self: start; margin: 20px 0 20px 20px;
   }
   .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .portrait img[data-missing] { display: none; }
   .portrait .placeholder { display: none; font-size: 28px; color: var(--dim); font-weight: 700; }
   .portrait.is-empty .placeholder { display: block; }
   /* The name starts level with the top of the photo. */
-  .hero-text { padding: 32px; min-width: 0; }
-  .hero h1 { font-size: 36px; line-height: 1.12; margin-top: -0.13em; }
+  .hero-text { padding: 20px; min-width: 0; }
+  .hero h1 { font-size: 28px; line-height: 1.12; margin-top: -0.13em; }
   .hero h1:lang(ko) { margin-top: -0.04em; }        /* Hangul stands taller than capitals */
-  .name-alt { color: var(--dim); font-size: 15px; margin-top: 4px; }
-  .headline { color: var(--slate); font-size: 18px; line-height: 1.45; margin-top: 12px; text-wrap: pretty; }
+  .name-alt { color: var(--dim); font-size: 14px; margin-top: 2px; }
+  .headline { color: var(--slate); font-size: 16px; line-height: 1.45; margin-top: 8px; text-wrap: pretty; }
   .roles { display: grid; gap: 2px; color: var(--dim); margin-top: 4px; }
-  .quote { margin-top: 12px; color: var(--primary-text); font: italic 400 20px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
+  .quote { margin-top: 8px; color: var(--primary-text); font: italic 400 17px/1.4 Georgia, "Times New Roman", "Noto Serif KR", "Nanum Myeongjo", Batang, serif; text-wrap: balance; }
   .quote::before { content: "\201C"; }
   .quote::after { content: "\201D"; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
@@ -477,12 +473,12 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab { flex: 1 0 auto; padding: 10px 20px; }
     .cv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .hero { margin-bottom: 12px; min-height: 200px; }
-    .hero .portrait { width: 176px; margin: 24px 0 24px 24px; }
-    .hero-text { padding: 24px; }
-    .hero h1 { font-size: 28px; }
-    .headline { font-size: 16px; }
-    .quote { font-size: 18px; }
+    .hero { margin-bottom: 12px; }
+    .hero .portrait { width: 132px; margin: 16px 0 16px 16px; }
+    .hero-text { padding: 16px; }
+    .hero h1 { font-size: 26px; }
+    .headline { font-size: 15px; }
+    .quote { font-size: 16px; }
     /* Stacked, the side facts fold into one line at the top of the first tab. */
     .profile { position: static; padding: 0 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
     .profile-toggle { display: flex; }
@@ -1462,51 +1458,6 @@
   }
 
   var LIST_OF = { entries: 'entries', table: 'rows', courses: 'courses', skills: 'rows', stats: 'stats', cards: 'cards', races: 'races', posts: 'posts', blog: 'posts' };
-  // A tab with several sections shows them behind a row of buttons made from their titles.
-  // A section can sit behind another one's button (`under`). Remembered by section id, so it survives a change of language.
-  var chosen = {};
-  function segKey(b, i) { return b._id || 'n' + i; }
-  function segmented(tab) { return tab.blocks.length > 2 && Core.leads(tab.blocks).length > 1; }
-  function chosenIndex(tab) {
-    var at = tab.blocks.map(segKey).indexOf(chosen[tab.id]);
-    return at < 0 ? Core.leads(tab.blocks)[0] : Core.leadOf(tab.blocks, at);
-  }
-  function segmentBar(tab) {
-    return '<div class="segs" role="tablist" aria-label="' + esc(tab.label) + '">' + Core.leads(tab.blocks).map(function (i) {
-      var b = tab.blocks[i], own = tab.blocks.map(function (x, n) { return n; }).filter(function (n) { return Core.leadOf(tab.blocks, n) === i; });
-      return '<button type="button" class="seg" role="tab" id="seg-' + i + '" data-seg="' + i + '" aria-controls="sec-' + own.join(' sec-') + '">' + esc(b.title || T.untitled) + '</button>';
-    }).join('') + '</div>';
-  }
-  function showSegment(tab, i) {
-    chosen[tab.id] = segKey(tab.blocks[i], i);
-    Array.prototype.forEach.call(el('main').querySelectorAll('.seg'), function (s) {
-      var on = +s.dataset.seg === i;
-      s.setAttribute('aria-selected', on);
-      s.tabIndex = on ? 0 : -1;
-    });
-    Array.prototype.forEach.call(el('main').querySelectorAll('.section[data-block]'), function (s) {
-      var n = +s.dataset.block, lead = Core.leadOf(tab.blocks, n);
-      s.id = 'sec-' + n;
-      s.setAttribute('role', 'tabpanel');
-      s.setAttribute('aria-labelledby', 'seg-' + lead);
-      s.hidden = lead !== i;
-    });
-    initClamps();
-    initCarousels();
-  }
-  function currentTab() { return content.tabs.filter(function (t) { return t.id === activeTab; })[0]; }
-  el('main').addEventListener('click', function (e) {
-    var s = e.target.closest('.seg');
-    if (s) showSegment(currentTab(), +s.dataset.seg);
-  });
-  el('main').addEventListener('keydown', function (e) {
-    var s = e.target.closest('.seg'), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!s || !step) return;
-    var all = Array.prototype.slice.call(el('main').querySelectorAll('.seg')), to = all[(all.indexOf(s) + step + all.length) % all.length];
-    e.preventDefault();
-    showSegment(currentTab(), +to.dataset.seg);
-    to.focus();
-  });
 
   function renderBlock(b, tabIndex, i) {
     var fn = BLOCKS[b.type];
@@ -1582,10 +1533,7 @@
       });
     }
     var openKeys = isPreview ? openState() : null;
-    var split = !opened && segmented(tab);
-    if (alias) chosen[tab.id] = segKey(tab.blocks[alias.block], alias.block);
-    el('main').classList.toggle('segmented', split);
-    el('main').innerHTML = opened || (split ? segmentBar(tab) : '') + tab.blocks.map(function (b, i) { return renderBlock(b, tabIndex, i); }).join('') +
+    el('main').innerHTML = opened || tab.blocks.map(function (b, i) { return renderBlock(b, tabIndex, i); }).join('') +
       edAdd(['tabs', tabIndex, 'blocks'], T.addSection);
     if (openKeys) restoreState(openKeys);
     applyRaceFilter();
@@ -1593,7 +1541,6 @@
     document.body.classList.toggle('reading', !!opened);
     // On narrow screens the profile card shows on the first tab only.
     document.body.classList.toggle('off-home', tab !== content.tabs[0]);
-    if (split) showSegment(tab, chosenIndex(tab));
     initCarousels();
     initClamps();
 
@@ -1659,6 +1606,8 @@
 
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
   window.addEventListener('resize', moveInk);
+  // Labels change width once the web font replaces the fallback.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
 
   // The header only grows a shadow once the page has moved under it.
   var header = document.querySelector('.site-header');
@@ -1729,9 +1678,6 @@
       if (e.data.words) words = e.data.words;
       showBar(null);
       var y = window.scrollY, before = route;
-      // The section being edited is the one on show.
-      var spot = e.data.select || e.data.reveal, home = spot && spot[2] === 'blocks' && e.data.content.tabs[spot[1]];
-      if (home && home.blocks[spot[3]]) chosen[home.id] = segKey(home.blocks[spot[3]], spot[3]);
       renderAll(e.data.content, e.data.lang || lang, e.data.route || route);
       decorate();
       if (route === before) window.scrollTo({ top: y, behavior: 'auto' });
@@ -1746,7 +1692,7 @@
     // These keep working as on the site; everything else is for editing.
     var LIVE = '.text-btn, .race-filter, .race-toggle-all, .c-nav, .course-sum, .profile-toggle';
     document.addEventListener('click', function (e) {
-      if (e.target.closest('.tab, .seg, .doc-back')) { setTimeout(function () { decorate(); showBar(null); send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
+      if (e.target.closest('.tab, .doc-back')) { setTimeout(function () { decorate(); showBar(null); send({ type: 'preview-tab', tab: activeTab }); }, 30); return; }
       var act = e.target.closest('[data-act]');
       if (act) {
         e.preventDefault(); e.stopPropagation(); showBar(null);

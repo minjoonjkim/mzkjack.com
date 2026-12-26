@@ -560,8 +560,6 @@
     blog: [['title', 'text'], ['date', 'date'], ['tags', 'tags'], ['cover', 'image'], ['body', 'markdown'], ['excerpt', 'area'], ['slug', 'text']],
     posts: [['title', 'text'], ['body', 'area'], ['date', 'date'], ['media', 'media']]
   };
-  // With three or more sections on a tab, each one says which button shows it.
-  Object.keys(FORMS).forEach(function (k) { if (k.indexOf('block.') === 0) FORMS[k].splice(1, 0, ['under', 'joins']); });
   // The prefix of each row form in the field dictionary.
   var WORDS_OF = { entries: 'entry', table: 'row', skills: 'skill', courses: 'course', stats: 'stat', cards: 'card', races: 'race', posts: 'post' };
   var BLANK = {
@@ -618,7 +616,6 @@
     if (p.length >= 4 && twin.length === p.length && allBlank(item) && !allBlank(getAt(twin, other()))) out.push(h('p', { class: 'note' }, t('untranslatedNote')));
     var grid = null;
     (FORMS[form] || []).forEach(function (f) {
-      if (f[1] === 'joins' && getAt(p.slice(0, 3)).length < 3) return;
       var node = field(p, form, f[0], f[1]);
       // The numbers of a race sit two to a row.
       if (form === 'races' && /^(date|location|distance|km|time|pace)$/.test(f[0])) {
@@ -678,12 +675,6 @@
           put(this.value);
           if (name === 'distance') { $('f-km').value = owner().km; $('f-pace').value = owner().pace; $('f-km').placeholder = Site.raceKm(owner()) || ''; $('f-pace').placeholder = Site.paceFor(owner().time, Site.raceKm(owner())); }
         } }, Object.keys(opts).map(function (o) { return h('option', { value: o, selected: o === cur }, pick(opts[o])); })));
-      case 'joins':
-        var all = getAt(p.slice(0, 3)), me = p[3], lead = Site.leadOf(all, me);
-        return wrap(h('select', { id: id, 'aria-describedby': described, onchange: function () { put(this.value); } },
-          [h('option', { value: '', selected: lead === me }, t('ownButton'))].concat(Site.leads(all).filter(function (j) { return j !== me; }).map(function (j) {
-            return h('option', { value: all[j]._id, selected: j === lead }, t('withButton', title(all[j])));
-          }))));
       case 'tabid': return wrap(tabIdInput(p, id, described));
       case 'list': return wrap(listEditor(ownerPath.concat(name)), false);
       case 'image': case 'pdf': case 'photo': return wrap(assetEditor(kind, name, value, redraw, id), false);
@@ -772,10 +763,7 @@
   function dateText(v) { var iso = Site.isoDate(v); return iso || v || ''; }
   function subtitle(listPath, o) {
     if (listPath.length === 1) return t('sections', (o.blocks || []).length);
-    if (o.blocks === undefined && o.type) {
-      var all = getAt(listPath), at = all.indexOf(o), lead = Site.leadOf(all, at);
-      return pick(Words.KINDS[o.type]) + (lead === at ? '' : ' · ' + t('withButton', title(all[lead])));
-    }
+    if (o.blocks === undefined && o.type) return pick(Words.KINDS[o.type]);
     if (o.distance) return [dateText(o.date), o.km && o.km + ' km', o.time].filter(Boolean).join(' · ');
     return dateText(o.date) || o.when || o.tag || o.code || (o.value && o.label ? o.value : '') || '';
   }

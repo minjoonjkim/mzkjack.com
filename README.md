@@ -15,6 +15,7 @@ Personal website of Minjoon Jack Kim. Static HTML, no build step, hosted on GitH
 | `tests/` | `node --test "tests/*.test.js"` checks migrations, language syncing, change lists and race arithmetic. |
 | `admin-config.js` | Repo name plus your encrypted GitHub token (written by the editor on first setup). |
 | `images/` | Portrait, banner and logos. The editor saves new ones under a fresh name; `profile.photo` says which portrait is in use. |
+| `fonts/` | Metropolis (public domain), the site typeface: the free face closest to Proxima Nova. Latin only; Hangul uses the system font. |
 | `media/YYYY-MM/…` | Photos, videos and route maps attached to posts and races. Created by the editor when you publish. |
 | `CNAME` | Custom domain for GitHub Pages. |
 
@@ -60,13 +61,13 @@ Dates are accepted as `2026-10-25`, `2026.10.25` or `2026/10/25` and normalised.
 
 Race counts come from the entries themselves — a race dated in the future is listed as *Upcoming* and left out of the totals until the day passes. Races are ordered by date, newest first, so there is nothing to reorder by hand. Distances: `full`, `half`, `10k`, `5k`, `ultra`, `trail`, `tri`, `hyrox`, `other`; set `km` for anything without a fixed distance.
 
-A tab with three or more sections shows them behind a row of buttons made from the section titles. A section with `under` set to another section's `_id` shares that section's button, so Profile has four buttons for its eight sections: About, Experience (with Extracurricular), Projects (with Skills) and Education (with Certifications and Coursework). **Button** in a section's panel sets it.
+A tab shows all its sections one under another, in the order they are listed. `under`, which older versions used to group sections behind a second row of buttons, no longer changes the page; the migration still uses it to keep related sections next to each other.
 
 ## Profile and migrations
 
 `profile.headline` is the sentence under your name; blank shows the first role. `profile.quote` follows it in a quote typeface, without quotation marks of its own. `profile.resumeUrl` adds a Resume button; blank uses the other language's file, and with neither there is no button.
 
-Content files written before the redesign still work: `site-core.js` brings them up to date in memory (hero fields, four tabs to three, `layout` and `href` on tables, sections grouped behind buttons), and the editor saves the new shape on the next publish with `site.schema = 3`. Tab ids did not change, so existing links keep working.
+Content files written before the redesign still work: `site-core.js` brings them up to date in memory (hero fields, four tabs to three, `layout` and `href` on tables, related sections side by side), and the editor saves the new shape on the next publish with `site.schema = 3`. Tab ids did not change, so existing links keep working.
 
 Post bodies accept `**bold**`, a blank line starts a new paragraph, and bare URLs become links. Photos and videos open in a full-screen viewer when clicked.
 
