@@ -438,7 +438,7 @@ window.SITE_CONTENT_KO = {
       "blocks": [
         {
           "type": "blog",
-          "title": "글",
+          "title": "블로그",
           "posts": [
             {
               "title": "현장 영상으로 로봇의 작업 수행 가능성을 평가하는 엔진, TREE를 만들며",

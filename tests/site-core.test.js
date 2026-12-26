@@ -29,7 +29,7 @@ test('four tabs merge into three, ids and blocks intact', () => {
   for (const ko of [false, true]) {
     const c = S.migrate(old(ko));
     assert.deepEqual(c.tabs.map((t) => t.id), ['about', 'blogs', 'hobbies']);
-    assert.deepEqual(c.tabs.map((t) => t.label), ko ? ['프로필', '글', '러닝'] : ['Profile', 'Writing', 'Running']);
+    assert.deepEqual(c.tabs.map((t) => t.label), ko ? ['프로필', '블로그', '러닝'] : ['Profile', 'Blogs', 'Running']);
     assert.deepEqual(c.tabs[0].blocks.map((b) => b._id), ['b1', 'b2', 'b3', 'b6']);
     assert.equal(c.tabs[0].blocks[3].courses[0].code, ko ? '한' : 'C');
   }
@@ -137,7 +137,7 @@ test('diff names adds, edits, deletes and moves', () => {
   const got = ops();
   assert.equal(got.length, 5);
   assert.ok(got.includes('edit profile')); assert.ok(got.some((x) => /^edit Profile > Experience > /.test(x)));
-  assert.ok(got.some((x) => /^del Running > Racing > /.test(x))); assert.ok(got.includes('add Writing > Writing > New')); assert.ok(got.includes('move Profile > Projects'));
+  assert.ok(got.some((x) => /^del Running > Racing > /.test(x))); assert.ok(got.includes('add Blogs > Blogs > New')); assert.ok(got.includes('move Profile > Projects'));
 });
 
 test('paths map between languages by id; versions group by time', () => {

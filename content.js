@@ -434,7 +434,7 @@ window.SITE_CONTENT = {
       "blocks": [
         {
           "type": "blog",
-          "title": "Writing",
+          "title": "Blogs",
           "posts": [
             {
               "title": "Building TREE: Evaluating Humanoid Robot Task Readiness from Real-World Video",
