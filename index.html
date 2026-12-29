@@ -8,7 +8,7 @@
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <style>
   /* ---------- Tokens ----------
-     White cards with a hairline edge on a light grey ground.
+     White cards with a hairline edge on a soft grey ground.
      Every corner comes from the radii below. */
   :root {
     color-scheme: light;
@@ -20,13 +20,14 @@
     --primary-text: #001E44;   /* links, main buttons; always text-safe on white */
     --primary-tint: rgba(0, 30, 68, 0.08);
     --on-primary: #FFFFFF;     /* text placed on the accent itself */
-    --bg: #F2F2F7;             /* page ground */
+    --page: #ECECF0;           /* page ground */
+    --bg: #F5F5F7;             /* tiles inside a card */
     --fill: rgba(118, 118, 128, 0.12);    /* chips, tracks, quiet buttons */
     --fill-2: rgba(118, 118, 128, 0.2);   /* the same, hovered */
-    --line: rgba(60, 60, 67, 0.14);       /* hairlines inside a card */
-    --slate: #2C2E33;          /* body text */
-    --dim: #5C5F67;            /* secondary */
-    --gray: #6E717A;           /* tertiary, still 4.5:1 on white */
+    --line: rgba(60, 60, 67, 0.2);       /* hairlines inside a card */
+    --slate: #24262B;          /* body text */
+    --dim: #4F525A;            /* secondary */
+    --gray: #60636C;           /* tertiary, still 4.5:1 on the page ground */
 
     --p: 14px; --p-lh: 1.62;
     --small: 12px;
@@ -49,12 +50,15 @@
   @font-face { font-family: "Metropolis"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/metropolis-500-normal.woff2") format("woff2"); }
   @font-face { font-family: "Metropolis"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/metropolis-600-normal.woff2") format("woff2"); }
   @font-face { font-family: "Metropolis"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/metropolis-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Metropolis"; font-weight: 300; font-style: normal; font-display: swap; src: url("fonts/metropolis-300-normal.woff2") format("woff2"); }
+  /* The name in the header only. */
+  @font-face { font-family: "Varela Round"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/varela-round-400-normal.woff2") format("woff2"); }
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   html { min-width: 320px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
-    background: var(--bg); color: var(--slate);
+    background: var(--page); color: var(--slate);
     font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     font-size: var(--p); line-height: var(--p-lh);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -72,36 +76,37 @@
   li::marker { color: var(--gray); }
   .shell { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
 
-  /* ---------- Header ---------- */
+  /* ---------- Header ----------
+     The name in the middle, then the menu between two hairlines. The negative top
+     lets the name scroll away and leaves only the menu pinned. */
   .site-header {
-    position: sticky; top: 0; z-index: 20; background: rgba(242, 242, 247, 0.78);
+    --name-h: 88px;
+    position: sticky; top: calc(-1 * var(--name-h)); z-index: 20; background: rgba(236, 236, 240, 0.9);
     -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid transparent; transition: border-color 0.25s var(--ease);
   }
-  .site-header.scrolled { border-bottom-color: var(--line); }
-  .site-header .shell { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .site-header .shell { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: var(--name-h) auto; align-items: center; }
   .brand {
-    font-family: "proxima-nova", "Proxima Nova", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", "DejaVu Sans", "Segoe UI Symbol", sans-serif;
-    font-weight: 700; color: var(--black); white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: 0.01em;
+    grid-area: 1 / 2; font-family: "Varela Round", "Metropolis", "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", sans-serif;
+    font-weight: 400; color: var(--black); white-space: nowrap; text-transform: uppercase; font-size: 24px; line-height: 1.2; letter-spacing: 0.16em;
+    margin-right: -0.16em; padding-top: 16px;    /* the last letter's spacing would push the name off centre */
   }
-  .brand::before { content: ""; width: 12px; height: 12px; border-radius: var(--radius-chip); flex: 0 0 auto; background: var(--grad); }
+  /* Turned letters are drawn by mirroring, since no text font has them. */
+  .brand .flip { display: inline-block; transform: scaleX(-1); letter-spacing: 0; margin-right: 0.16em; }
 
-  /* Tabs and the language switch are the same control: a track with a raised choice. */
-  .tabs, .lang-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--fill); }
-  .tabs { position: relative; }
+  .tabs { grid-area: 2 / 1 / auto / -1; display: flex; align-items: center; justify-content: center; gap: 36px; position: relative; }
+  .tabs::before, .tabs::after { content: ""; flex: 1 1 0; height: 1px; background: var(--line); }
   .tab, .lang-switch button {
-    appearance: none; background: none; border: 0; cursor: pointer; position: relative; z-index: 1; white-space: nowrap;
-    color: var(--dim); font-weight: 600; border-radius: var(--radius-sm); transition: color 0.2s var(--ease);
+    appearance: none; background: none; border: 0; cursor: pointer; white-space: nowrap; color: var(--dim); text-transform: uppercase; transition: color 0.2s var(--ease);
   }
-  .tab { font-size: 14px; line-height: 20px; padding: 8px 20px; }
-  .lang-switch { flex: 0 0 auto; }
-  .lang-switch button { font-size: 12px; line-height: 20px; padding: 6px 12px; }
+  .tab { font-size: 14px; line-height: 20px; font-weight: 300; letter-spacing: 0.14em; padding: 14px 0; margin-right: -0.14em; }
+  .tab:lang(ko) { font-weight: 400; letter-spacing: 0.06em; margin-right: -0.06em; }
+  .lang-switch { grid-area: 1 / 3; justify-self: end; display: inline-flex; gap: 4px; padding-top: 16px; }
+  .lang-switch button { font-size: 12px; line-height: 20px; padding: 8px 6px; letter-spacing: 0.06em; }
   .tab:hover, .lang-switch button:hover, .tab[aria-selected="true"] { color: var(--black); }
-  .lang-switch button[aria-pressed="true"] { background: var(--white); color: var(--black); box-shadow: var(--lift); }
+  .lang-switch button[aria-pressed="true"] { color: var(--black); text-decoration: underline; text-decoration-color: var(--gray); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  /* A hairline under the chosen tab. */
   .tab-ink {
-    position: absolute; left: 0; top: 2px; bottom: 2px; width: 0; border-radius: var(--radius-sm);
-    background: var(--white); box-shadow: var(--lift); pointer-events: none;
+    position: absolute; left: 0; bottom: 10px; width: 0; height: 1px; background: var(--gray); pointer-events: none;
     transition: transform 0.34s var(--ease), width 0.34s var(--ease);
   }
 
@@ -122,8 +127,8 @@
   .portrait.is-empty .placeholder { display: block; }
   /* The name starts level with the top of the photo. */
   .hero-text { padding: 20px; min-width: 0; }
-  .hero h1 { font-size: 28px; line-height: 1.12; margin-top: -0.13em; }
-  .hero h1:lang(ko) { margin-top: -0.04em; }        /* Hangul stands taller than capitals */
+  .hero h1 { font-size: 28px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.12; margin-top: -0.13em; }
+  .hero h1:lang(ko) { margin-top: -0.04em; font-weight: 500; }        /* Hangul stands taller than capitals */
   .name-alt { color: var(--dim); font-size: 14px; margin-top: 2px; }
   .headline { color: var(--slate); font-size: 16px; line-height: 1.45; margin-top: 8px; text-wrap: pretty; }
   .roles { display: grid; gap: 2px; color: var(--dim); margin-top: 4px; }
@@ -179,7 +184,8 @@
   /* ---------- Main column ---------- */
   .cv-main { display: grid; gap: 16px; min-width: 0; }
   .section { padding: 24px; scroll-margin-top: 76px; min-width: 0; }
-  .section > h2 { margin-bottom: 16px; }
+  .section > h2 { margin-bottom: 16px; font-size: 16px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; }
+  .section > h2:lang(ko) { font-size: 17px; font-weight: 500; letter-spacing: 0.06em; }
   .section-lead { max-width: 780px; }
   .section-lead p + p, .section-lead .more { margin-top: 12px; }
   .text-btn {
@@ -226,7 +232,7 @@
   .course-group + .course-group { border-top: 1px solid var(--line); }
   .course-sum { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; color: var(--black); }
   .course-sum::-webkit-details-marker { display: none; }
-  .course-sum .n { color: var(--gray); font-weight: 400; margin-left: auto; }
+  .course-sum .n { color: var(--gray); font-weight: 400; margin-left: auto; white-space: nowrap; }
   .course-sum .icon { color: var(--gray); transition: transform 0.25s var(--ease); }
   details[open] > .course-sum .icon { transform: rotate(90deg); }
   .course-list { display: grid; gap: 4px; padding: 0 0 16px; }
@@ -468,10 +474,7 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
     .shell { width: min(100% - 32px, var(--max)); }
-    .site-header .shell { flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; min-height: 0; }
-    .tabs { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab { flex: 1 0 auto; padding: 10px 20px; }
+    .site-header { --name-h: 72px; }
     .cv-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .hero { margin-bottom: 12px; }
     .hero .portrait { width: 132px; margin: 16px 0 16px 16px; }
@@ -488,13 +491,17 @@
     body.off-home .profile { display: none; }
   }
   @media (max-width: 560px) {
+    .site-header { --name-h: 64px; }
+    .brand { font-size: 18px; padding-top: 8px; }
+    .lang-switch { gap: 0; padding-top: 8px; }
+    .tabs { gap: 24px; }
     .hero { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
     .hero .profile-cover { grid-column: 1 / -1; order: -1; min-height: 104px; }
     .hero .portrait { width: 120px; margin: 20px 0 0 20px; }
     .hero-text { display: contents; }
     .hero-id { padding: 20px 20px 0 16px; min-width: 0; }
     .hero-more { grid-column: 1 / -1; padding: 0 20px 20px; }
-    .hero h1 { font-size: 24px; }
+    .hero h1 { font-size: 21px; letter-spacing: 0; }
     .cta { flex: 1 1 0; }
     .section { padding: 20px; }
     .projects, .race-cards, .cards, .stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -532,7 +539,7 @@
   @media (max-height: 640px) { .profile { position: static; } }
 
   @media (prefers-reduced-transparency: reduce) {
-    .site-header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .site-header { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -1479,7 +1486,7 @@
     var on = el('tabs').querySelector('.tab[aria-selected="true"]');
     var ink = el('tab-ink');
     if (!on || !ink) return;
-    ink.style.width = on.offsetWidth + 'px';
+    ink.style.width = on.offsetWidth - parseFloat(getComputedStyle(on).letterSpacing || 0) + 'px';   // not under the last letter's spacing
     ink.style.transform = 'translateX(' + on.offsetLeft + 'px)';
   }
 
@@ -1573,7 +1580,7 @@
     document.title = c.site.title || document.title;
     var desc = document.querySelector('meta[name="description"]');
     if (desc && c.site.description) desc.setAttribute('content', c.site.description);
-    el('brand').textContent = c.site.brand || c.site.title || '';
+    el('brand').innerHTML = esc(c.site.brand || c.site.title || '').replace(/\u2183/g, '<span class="flip">C</span>').replace(/\uA4D8/g, '<span class="flip">K</span>');
     renderHero(c.profile);
     renderProfile(c.profile);
     if (isPreview) { [el('brand'), el('footer')].forEach(function (n) { n.setAttribute('data-edit', '["site"]'); }); }
@@ -1608,12 +1615,6 @@
   window.addEventListener('resize', moveInk);
   // Labels change width once the web font replaces the fallback.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
-
-  // The header only grows a shadow once the page has moved under it.
-  var header = document.querySelector('.site-header');
-  function syncHeader() { header.classList.toggle('scrolled', window.scrollY > 4); }
-  window.addEventListener('scroll', syncHeader, { passive: true });
-  syncHeader();
 
   // Brand click -> home (first tab), scrolled to top.
   el('brand').addEventListener('click', function (e) {
@@ -1661,7 +1662,7 @@
       if (!n) return;
       var path = JSON.parse(n.getAttribute('data-edit')), r = n.getBoundingClientRect();
       bar.innerHTML = toolsFor(path, path.length > 2);
-      var top = Math.max(r.top + 6, document.querySelector('.site-header').offsetHeight + 8);
+      var top = Math.max(r.top + 6, document.querySelector('.site-header').getBoundingClientRect().bottom + 8);
       bar.style.top = top + window.scrollY + 'px';
       bar.style.left = Math.max(8, Math.min(r.right, window.innerWidth) - bar.offsetWidth - 8) + 'px';
     };
