@@ -55,8 +55,7 @@
   //    when it is still the old default.
   var RELABEL = {
     about:   { 'About me': 'About' },
-    hobbies: { 'Hobbies': 'Running', '취미': '러닝' },
-    blogs:   { 'Blogs': 'Writing', '블로그': '글' }
+    hobbies: { 'Hobbies': 'Running', '취미': '러닝' }
   };
   function mergeTabs(c) {
     if (!Array.isArray(c.tabs)) c.tabs = [];
@@ -74,7 +73,7 @@
       var names = RELABEL[t.id];
       if (names && names[t.label]) t.label = names[t.label];
     });
-    // About, Writing, Running.
+    // About, Blogs, Running.
     var run = tabById(c, 'hobbies'), blog = tabById(c, 'blogs');
     if (run && blog && c.tabs.indexOf(blog) === c.tabs.indexOf(run) + 1) {
       var i = c.tabs.indexOf(run);
